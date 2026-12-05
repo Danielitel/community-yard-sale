@@ -441,6 +441,20 @@ function confirmDeleteItem() {
   const title = document.createElement('h2');
   title.textContent = item.name;
 
+   if (item.image) {
+  const photo = document.createElement('img');
+
+  photo.src = item.image;
+  photo.alt = item.name;
+  photo.style.width = '100%';
+  photo.style.maxHeight = '230px';
+  photo.style.objectFit = 'cover';
+  photo.style.borderRadius = '10px';
+  photo.style.marginBottom = '10px';
+
+  card.appendChild(photo);
+   }
+
   const price = document.createElement('strong');
   price.textContent = '₦' + Number(item.price).toLocaleString('en-NG');
 
