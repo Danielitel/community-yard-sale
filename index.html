@@ -271,6 +271,20 @@ function addItem() {
     return;
   }
 
+document.getElementById('itemImage').addEventListener('change', function() {
+  const file = this.files[0];
+  const preview = document.getElementById('imagePreview');
+
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+  } else {
+    preview.src = '';
+    preview.style.display = 'none';
+  }
+});
+
+  
   const items = JSON.parse(localStorage.getItem('yardItems') || '[]');
 
   const item = {
