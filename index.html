@@ -367,32 +367,7 @@ document.getElementById('itemImage').addEventListener('change', function() {
     }
 
   
-  const items = JSON.parse(localStorage.getItem('yardItems') || '[]');
-
-  const item = {
-  id: Date.now(),
-  name,
-  price,
-  category,
-  description,
-  visibility,
-  location
-};
-
-  items.push(item);
-  localStorage.setItem('yardItems', JSON.stringify(items));
-
-  addItemCard(item);
-
-  message.textContent = 'Your item has been published!';
-  document.getElementById('itemName').value = '';
-  document.getElementById('itemPrice').value = '';
-  document.getElementById('itemCategory').value = '';
-  document.getElementById('itemVisibility').value = 'circles';
-  document.getElementById('itemDescription').value = '';
-}
   
-document.getElementById('itemLocation').value = '';
   
 
   
