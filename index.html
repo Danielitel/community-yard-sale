@@ -569,6 +569,8 @@ function filterItems() {
   
 <script>
 window.signUp = async function() {
+
+    document.getElementById('authMessage').textContent = 'Registration function is running!';
   const client = window.supabaseClient;
 
   const name = document.getElementById('signupName').value.trim();
