@@ -122,8 +122,17 @@ nav button {
 <header>
   <h1>YardCircle</h1>
   <p>Your people. Your yard sale.</p>
+
 </header>
+
+<div style="text-align:center; padding:15px;">
+  <button class="action" onclick="toggleAccountPanel()">
+    Join YardCircle / Log in
+  </button>
+</div>
+
 <main>
+  
   <div class="card">
     <h2>Find items around your circle</h2>
     <input id="search" placeholder="Search items, e.g. chair">
@@ -158,7 +167,7 @@ nav button {
   </div>
 
   
-<div class="card">
+<div class="card" id="accountPanel" style="display:none;">
   <h2>YardCircle Account</h2>
 
   <h3>Create an account</h3>
@@ -629,6 +638,19 @@ window.signOut = async function() {
 
   document.getElementById('logoutButton').style.display = 'none';
 };
+
+  
+window.toggleAccountPanel = function() {
+  const panel = document.getElementById('accountPanel');
+
+  if (panel.style.display === 'none') {
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    panel.style.display = 'none';
+  }
+};
+  
 </script>
   
 </body>
