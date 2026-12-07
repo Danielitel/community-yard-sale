@@ -500,6 +500,25 @@ function filterItems() {
   });
 }
 </script>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://zlecucxhxnvzwedqkbit.supabase.co';
+
+  const SUPABASE_KEY = 'sb_publishable_gITSSKHumqrM6lltdg6Eeg_2WAb13pY';
+
+  window.supabaseClient = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log('YardCircle Supabase connected!');
+</script>
+  
+  
 </body>
+
+  
     </html>
     
