@@ -220,6 +220,24 @@ nav button {
 
   <p id="loginMessage"></p>
 
+<div id="forgotPasswordForm" style="display:none; margin-top:15px;">
+
+  <h3>Reset your password</h3>
+
+  <p>Enter your email address and we'll send you a password reset link.</p>
+
+  <input id="resetEmail" type="email"
+    placeholder="Enter your email address">
+
+  <button class="action" onclick="sendPasswordReset()">
+    Send Reset Link
+  </button>
+
+  <p id="resetMessage"></p>
+
+</div>
+  
+
   <p id="authMessage"></p>
 
   <button class="action" id="logoutButton"
