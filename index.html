@@ -662,6 +662,18 @@ window.signOut = async function() {
 window.toggleAccountPanel = function() {
   const panel = document.getElementById('accountPanel');
 
+  window.togglePassword = function(inputId, button) {
+  const password = document.getElementById(inputId);
+
+  if (password.type === 'password') {
+    password.type = 'text';
+    button.textContent = '🙈';
+  } else {
+    password.type = 'password';
+    button.textContent = '👁️';
+  }
+};
+
   if (panel.style.display === 'none') {
     panel.style.display = 'block';
     panel.scrollIntoView({ behavior: 'smooth' });
