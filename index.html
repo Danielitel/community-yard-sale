@@ -582,7 +582,7 @@ window.signUp = async function() {
   const email = document.getElementById('signupEmail').value.trim();
   const password = document.getElementById('signupPassword').value;
 
-  const message = document.getElementById('authMessage');
+  const message = document.getElementById('signupMessage');
 
   if (!name || !username || !email || !password) {
     message.textContent = 'Please fill in all registration fields.';
@@ -620,7 +620,7 @@ window.signIn = async function() {
 
   const email = document.getElementById('loginEmail').value.trim();
   const password = document.getElementById('loginPassword').value;
-  const message = document.getElementById('authMessage');
+  const message = document.getElementById('loginMessage');
 
   const { error } = await client.auth.signInWithPassword({
     email: email,
