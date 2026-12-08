@@ -636,6 +636,21 @@ function filterItems() {
     SUPABASE_KEY
   );
 
+  window.supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY' && session) {
+    document.getElementById('newPasswordForm').style.display = 'block';
+
+    document.getElementById('forgotPasswordForm').style.display = 'none';
+
+    document.getElementById('loginMessage').textContent =
+      'Enter your new password below.';
+
+    document.getElementById('newPasswordForm').scrollIntoView({
+      behavior: 'smooth'
+    });
+  }
+});
+
   console.log('YardCircle Supabase connected!');
 </script>
   
