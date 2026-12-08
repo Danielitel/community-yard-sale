@@ -706,6 +706,34 @@ window.toggleAccountPanel = function() {
 window.showForgotPassword = function() {
   document.getElementById('forgotPasswordForm').style.display = 'block';
 };
+
+
+window.sendPasswordReset = async function() {
+  const client = window.supabaseClient;
+  const email = document.getElementById('resetEmail').value.trim();
+  const message = document.getElementById('resetMessage');
+
+  message.textContent = '';
+
+  if (!email) {
+    message.textContent = 'Please enter your email address.';
+    return;
+  }
+
+  message.textContent = 'Sending reset link...';
+
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: 'https://danielitel.github.io/community-yard-sale/'
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = 'If an account exists with this email, a password reset link will be sent.';
+};
+  
   
 
   if (panel.style.display === 'none') {
