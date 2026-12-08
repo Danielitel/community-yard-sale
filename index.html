@@ -236,6 +236,36 @@ nav button {
   <p id="resetMessage"></p>
 
 </div>
+
+  
+<div id="newPasswordForm" style="display:none; margin-top:15px;">
+
+  <h3>Choose a New Password</h3>
+
+  <p>Enter your new password below.</p>
+
+  <div style="display:flex; align-items:center; gap:8px;">
+    <input id="newPassword" type="password"
+      placeholder="New password" style="flex:1;">
+    <button type="button" onclick="togglePassword('newPassword', this)"
+      style="padding:10px; cursor:pointer;">👁️</button>
+  </div>
+
+  <div style="display:flex; align-items:center; gap:8px;">
+    <input id="confirmNewPassword" type="password"
+      placeholder="Confirm new password" style="flex:1;">
+    <button type="button" onclick="togglePassword('confirmNewPassword', this)"
+      style="padding:10px; cursor:pointer;">👁️</button>
+  </div>
+
+  <button class="action" onclick="updatePassword()">
+    Save New Password
+  </button>
+
+  <p id="newPasswordMessage"></p>
+
+</div>
+  
   
 
   <p id="authMessage"></p>
@@ -247,6 +277,7 @@ nav button {
 </div>
   
 
+  
   
 
   <div class="card">
