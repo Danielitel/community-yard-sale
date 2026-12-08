@@ -651,6 +651,23 @@ function filterItems() {
   }
 });
 
+
+  window.supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    console.error('Session check failed:', error.message);
+    return;
+  }
+
+  if (data.session) {
+    document.getElementById('logoutButton').style.display = 'block';
+
+    document.getElementById('loginMessage').textContent =
+      'Welcome back! You are logged in.';
+  } else {
+    document.getElementById('logoutButton').style.display = 'none';
+  }
+});
+
   console.log('YardCircle Supabase connected!');
 </script>
   
