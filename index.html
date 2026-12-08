@@ -178,8 +178,15 @@ nav button {
 
   <input id="signupEmail" type="email" placeholder="Email address">
 
-  <input id="signupPassword" type="password" placeholder="Create password">
+  <div style="display:flex; align-items:center; gap:8px;">
+  <input id="signupPassword" type="password"
+    placeholder="Create password" style="flex:1;">
+  <button type="button" onclick="togglePassword('signupPassword', this)"
+    style="padding:10px; cursor:pointer;">👁️</button>
+  </div>
 
+
+  
   <button class="action" onclick="signUp()">
   Register
   </button>
