@@ -386,6 +386,30 @@ nav button {
 <script>
 
   
+async function uploadListingImage(imageData, userId) {
+  const client = window.supabaseClient;
+
+  const response = await fetch(imageData);
+  const imageBlob = await response.blob();
+
+  const filePath = userId + '/' + crypto.randomUUID() + '.jpg';
+
+  const { data, error } = await client.storage
+    .from('listing-images')
+    .upload(filePath, imageBlob, {
+      contentType: 'image/jpeg',
+      upsert: false
+    });
+
+  if (error) {
+    throw error;
+  }
+
+  return data.path;
+}
+
+
+  
 
 async function addItem() {
   const name = document.getElementById('itemName').value.trim();
