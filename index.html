@@ -747,6 +747,7 @@ window.signIn = async function() {
 
   message.textContent = 'Welcome back! You are logged in.';
   document.getElementById('logoutButton').style.display = 'block';
+  await window.loadAccountProfile();
 };
 
 window.signOut = async function() {
