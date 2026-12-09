@@ -743,6 +743,8 @@ window.displaySavedItems = async function() {
 
     if (error) throw error;
 
+  alert('Supabase returned ' + data.length + ' listings');
+
     const onlineItems = [];
 
     for (const row of data) {
