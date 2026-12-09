@@ -826,6 +826,8 @@ function filterItems() {
     SUPABASE_KEY
   );
 
+  alert('Supabase module is running!');
+
   window.supabaseClient.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY' && session) {
     document.getElementById('newPasswordForm').style.display = 'block';
