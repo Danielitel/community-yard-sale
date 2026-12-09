@@ -595,17 +595,16 @@ async function deleteItem(id) {
       const client = window.supabaseClient;
 
       const { data, error: fetchError } = await client
+  .from('listings')
+  .select('image_url, title, price')
+  .eq('id', id)
+  .maybeSingle();
 
-        listing = data;
-        
-        
-        
-        .from('listings')
-        .select('image_url, title, price')
-        .eq('id', id)
-        .maybeSingle();
+if (fetchError) throw fetchError;
 
-      if (fetchError) throw fetchError;
+listing = data;
+
+      
 
       if (!listing) {
         throw new Error('Listing not found or you cannot delete it.');
