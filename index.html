@@ -436,11 +436,36 @@ if (!session) {
   }
 
   try {
-    let image = '';
+    
+let image = '';
+let imagePath = null;
 
-    if (imageFile) {
-      image = await compressImage(imageFile);
-    }
+if (imageFile) {
+  image = await compressImage(imageFile);
+
+  imagePath = await uploadListingImage(
+    image,
+    session.user.id
+  );
+}
+
+const { error: listingError } = await window.supabaseClient
+  .from('listings')
+  .insert({
+    user_id: session.user.id,
+    title: name,
+    price: price,
+    category: category,
+    description: description,
+    visibility: visibility,
+    location: location,
+    image_url: imagePath
+  });
+
+if (listingError) {
+  throw listingError;
+}
+
 
     const items = JSON.parse(localStorage.getItem('yardItems') || '[]');
 
