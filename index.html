@@ -588,13 +588,20 @@ function confirmDeleteItem() {
   
 async function deleteItem(id) {
   try {
+    let listing = null;
+
     // Supabase listing IDs are UUID strings
     if (typeof id === 'string') {
       const client = window.supabaseClient;
 
-      const { data: listing, error: fetchError } = await client
+      const { data, error: fetchError } = await client
+
+        listing = data;
+        
+        
+        
         .from('listings')
-        .select('image_url')
+        .select('image_url, title, price')
         .eq('id', id)
         .maybeSingle();
 
@@ -628,8 +635,11 @@ async function deleteItem(id) {
       localStorage.getItem('yardItems') || '[]'
     );
 
-    const updatedItems = items.filter(item => item.id !== id);
-
+    const updatedItems = items.filter(item =>
+  item.id !== id &&
+  !(item.name === listing?.title &&
+    Number(item.price) === Number(listing?.price))
+);
     localStorage.setItem('yardItems', JSON.stringify(updatedItems));
 
     await window.displaySavedItems();
