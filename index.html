@@ -585,15 +585,61 @@ function confirmDeleteItem() {
 
   
 
-  function deleteItem(id) {
-  const items = JSON.parse(localStorage.getItem('yardItems') || '[]');
+  
+async function deleteItem(id) {
+  try {
+    // Supabase listing IDs are UUID strings
+    if (typeof id === 'string') {
+      const client = window.supabaseClient;
 
-  const updatedItems = items.filter(item => item.id !== id);
+      const { data: listing, error: fetchError } = await client
+        .from('listings')
+        .select('image_url')
+        .eq('id', id)
+        .maybeSingle();
 
-  localStorage.setItem('yardItems', JSON.stringify(updatedItems));
+      if (fetchError) throw fetchError;
 
-  displaySavedItems();
+      if (!listing) {
+        throw new Error('Listing not found or you cannot delete it.');
+      }
+
+      const { error: deleteError } = await client
+        .from('listings')
+        .delete()
+        .eq('id', id);
+
+      if (deleteError) throw deleteError;
+
+      // Delete the listing picture from Storage
+      if (listing.image_url) {
+        const { error: imageError } = await client.storage
+          .from('listing-images')
+          .remove([listing.image_url]);
+
+        if (imageError) {
+          console.error('Image deletion failed:', imageError.message);
+        }
+      }
+    }
+
+    // Also remove the local copy, if one exists
+    const items = JSON.parse(
+      localStorage.getItem('yardItems') || '[]'
+    );
+
+    const updatedItems = items.filter(item => item.id !== id);
+
+    localStorage.setItem('yardItems', JSON.stringify(updatedItems));
+
+    await window.displaySavedItems();
+
+  } catch (error) {
+    console.error('Listing deletion failed:', error);
+    alert('Could not delete listing. Please try again.');
   }
+}
+
 
  function addItemCard(item) {
   const card = document.createElement('div');
