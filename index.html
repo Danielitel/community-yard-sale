@@ -397,6 +397,13 @@ async function addItem() {
   const imageFile = document.getElementById('itemImage').files[0];
   const message = document.getElementById('message');
 
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+
+if (!session) {
+  message.textContent = 'Please log in before publishing a listing.';
+  return;
+}
+
   if (!name || price <= 0 || !category) {
     message.textContent = 'Enter item name, valid price and category.';
     return;
