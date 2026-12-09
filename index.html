@@ -742,8 +742,7 @@ window.displaySavedItems = async function() {
 
     if (error) throw error;
 
-  alert('Supabase returned ' + data.length + ' listings');
-
+  
     const onlineItems = [];
 
     for (const row of data) {
@@ -787,8 +786,7 @@ window.displaySavedItems = async function() {
   } catch (error) {
     console.error('Could not load online listings:', error);
 
-    alert('Online listings failed to load: ' + error.message);
-
+    
     localItems.forEach(item => addItemCard(item));
 }
 };
@@ -825,7 +823,7 @@ function filterItems() {
     SUPABASE_KEY
   );
 
-  alert('Supabase module is running!');
+  
 
   window.supabaseClient.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY' && session) {
@@ -862,13 +860,12 @@ function filterItems() {
 
   console.log('YardCircle Supabase connected!');
 
-alert('Listing function: ' + typeof window.displaySavedItems);
+
 
 if (typeof window.displaySavedItems === 'function') {
   window.displaySavedItems();
 } else {
-  alert('Listing function was not found!');
-  }
+  
 
 
   
