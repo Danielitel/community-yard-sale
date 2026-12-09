@@ -659,17 +659,18 @@ function filterItems() {
 });
 
 
-  window.supabaseClient.auth.getSession().then(({ data, error }) => {
-  if (error) {
+  window.supabaseClient.auth.getSession().then(async ({ data, error }) => {  if (error) {
     console.error('Session check failed:', error.message);
     return;
   }
 
   if (data.session) {
-    document.getElementById('logoutButton').style.display = 'block';
+  document.getElementById('logoutButton').style.display = 'block';
 
-    document.getElementById('loginMessage').textContent =
-      'Welcome back! You are logged in.';
+  document.getElementById('loginMessage').textContent =
+    'Welcome back! You are logged in.';
+
+  await window.loadAccountProfile();
   } else {
     document.getElementById('logoutButton').style.display = 'none';
   }
