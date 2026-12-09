@@ -863,11 +863,13 @@ function filterItems() {
 
   console.log('YardCircle Supabase connected!');
 
-window.supabaseClient.auth.getSession().then(() => {
-  if (typeof window.displaySavedItems === 'function') {
-    window.displaySavedItems();
+alert('Listing function: ' + typeof window.displaySavedItems);
+
+if (typeof window.displaySavedItems === 'function') {
+  window.displaySavedItems();
+} else {
+  alert('Listing function was not found!');
   }
-});
 
 
   
