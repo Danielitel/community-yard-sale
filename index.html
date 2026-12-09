@@ -659,11 +659,11 @@ visibilityLabel.textContent =
 }
   
   
-  displaySavedItems();
+
 
 
   
-async function displaySavedItems() {
+window.displaySavedItems = async function() {
   document.querySelectorAll('.saved-item').forEach(card => card.remove());
 
   // Keep existing local listings safe
@@ -732,7 +732,7 @@ async function displaySavedItems() {
 
     localItems.forEach(item => addItemCard(item));
   }
-}
+};
 
 
 function filterItems() {
@@ -800,6 +800,13 @@ function filterItems() {
 });
 
   console.log('YardCircle Supabase connected!');
+
+  if (typeof window.displaySavedItems === 'function') {
+  window.displaySavedItems();
+  }
+
+
+  
 </script>
   
   
