@@ -751,14 +751,26 @@ window.signIn = async function() {
   await window.loadAccountProfile();
 };
 
+
 window.signOut = async function() {
   const { error } = await window.supabaseClient.auth.signOut();
 
   document.getElementById('authMessage').textContent =
     error ? error.message : 'You have logged out successfully.';
 
+  if (error) {
+    return;
+  }
+
   document.getElementById('logoutButton').style.display = 'none';
+
+  document.getElementById('accountWelcome').style.display = 'none';
+
+  document.getElementById('accountDisplayName').textContent = '';
+
+  document.getElementById('accountUsername').textContent = '';
 };
+
 
   
 window.loadAccountProfile = async function() {
