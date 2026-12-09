@@ -861,9 +861,11 @@ function filterItems() {
 
   console.log('YardCircle Supabase connected!');
 
+window.supabaseClient.auth.getSession().then(() => {
   if (typeof window.displaySavedItems === 'function') {
-  window.displaySavedItems();
+    window.displaySavedItems();
   }
+});
 
 
   
