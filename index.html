@@ -759,6 +759,38 @@ window.signOut = async function() {
 };
 
   
+window.loadAccountProfile = async function() {
+  const client = window.supabaseClient;
+
+  const { data: { user }, error: userError } =
+    await client.auth.getUser();
+
+  if (userError || !user) {
+    return;
+  }
+
+  const { data: profile, error } = await client
+    .from('profiles')
+    .select('username, display_name')
+    .eq('id', user.id)
+    .single();
+
+  if (error) {
+    console.error('Profile loading failed:', error.message);
+    return;
+  }
+
+  document.getElementById('accountWelcome').style.display = 'block';
+
+  document.getElementById('accountDisplayName').textContent =
+    'Welcome, ' + profile.display_name + '!';
+
+  document.getElementById('accountUsername').textContent =
+    '@' + profile.username;
+};
+  
+
+  
 window.toggleAccountPanel = function() {
   const panel = document.getElementById('accountPanel');
 
