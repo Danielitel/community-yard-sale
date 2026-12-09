@@ -662,13 +662,78 @@ visibilityLabel.textContent =
   displaySavedItems();
 
 
-  function displaySavedItems() {
+  
+async function displaySavedItems() {
   document.querySelectorAll('.saved-item').forEach(card => card.remove());
 
-  const items = JSON.parse(localStorage.getItem('yardItems') || '[]');
+  // Keep existing local listings safe
+  const localItems = JSON.parse(
+    localStorage.getItem('yardItems') || '[]'
+  );
 
-  items.forEach(item => addItemCard(item));
+  const client = window.supabaseClient;
+
+  // If Supabase is not ready, show local listings
+  if (!client) {
+    localItems.forEach(item => addItemCard(item));
+    return;
+  }
+
+  try {
+    const { data, error } = await client
+      .from('listings')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    const onlineItems = [];
+
+    for (const row of data) {
+      let image = '';
+
+      if (row.image_url) {
+        const { data: imageData, error: imageError } =
+          await client.storage
+            .from('listing-images')
+            .createSignedUrl(row.image_url, 3600);
+
+        if (!imageError && imageData) {
+          image = imageData.signedUrl;
+        }
+      }
+
+      onlineItems.push({
+        id: row.id,
+        name: row.title,
+        price: row.price,
+        category: row.category,
+        description: row.description,
+        visibility: row.visibility,
+        location: row.location,
+        image: image
+      });
+    }
+
+    // Avoid showing local copies of online listings twice
+    const onlineKeys = new Set(
+      data.map(row => `${row.title}|${row.price}`)
+    );
+
+    const remainingLocalItems = localItems.filter(item =>
+      !onlineKeys.has(`${item.name}|${item.price}`)
+    );
+
+    onlineItems.forEach(item => addItemCard(item));
+    remainingLocalItems.forEach(item => addItemCard(item));
+
+  } catch (error) {
+    console.error('Could not load online listings:', error);
+
+    localItems.forEach(item => addItemCard(item));
+  }
 }
+
 
 function filterItems() {
   const term = document.getElementById('search').value.toLowerCase();
