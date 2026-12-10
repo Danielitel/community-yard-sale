@@ -116,6 +116,78 @@ nav button {
 }
 
   
+/* YardCircle Listing Card Design */
+
+.item {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e8eee9;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.item img {
+  display: block;
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 0;
+  margin: 0;
+}
+
+.item-content {
+  padding: 15px;
+}
+
+.item .tag {
+  display: inline-block;
+  margin: 0 0 9px;
+  padding: 5px 9px;
+  background: #edf6f0;
+  border-radius: 5px;
+}
+
+.item h2 {
+  margin: 0 0 9px;
+  font-size: 18px;
+  color: #202923;
+}
+
+.item strong {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 19px;
+  color: #176b4d;
+}
+
+.item p {
+  margin: 7px 0;
+  color: #626d66;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.item .item-location {
+  color: #176b4d;
+  font-weight: 600;
+}
+
+.item .item-description {
+  color: #626d66;
+}
+
+.item .item-visibility {
+  font-size: 12px;
+  color: #89928c;
+}
+
+.item .item-delete {
+  width: 100%;
+  margin: 12px 0 0;
+}
+  
+  
 </style>
 </head>
 <body>
@@ -701,29 +773,34 @@ listing = data;
 
  
 
+
 function addItemCard(item) {
   const card = document.createElement('div');
   card.className = 'card item saved-item';
   card.dataset.category = item.category;
   card.dataset.location = item.location || '';
 
-  const title = document.createElement('h2');
-  title.textContent = item.name;
-
+  // Item photo
   if (item.image) {
     const photo = document.createElement('img');
-
     photo.src = item.image;
     photo.alt = item.name;
-    photo.style.width = '100%';
-    photo.style.maxHeight = '230px';
-    photo.style.objectFit = 'cover';
-    photo.style.borderRadius = '10px';
-    photo.style.marginBottom = '10px';
-
     card.appendChild(photo);
   }
 
+  const content = document.createElement('div');
+  content.className = 'item-content';
+
+  // Category
+  const category = document.createElement('span');
+  category.className = 'tag';
+  category.textContent = item.category;
+
+  // Item name
+  const title = document.createElement('h2');
+  title.textContent = item.name;
+
+  // Price
   const price = document.createElement('strong');
   const priceType = item.price_type || 'fixed';
 
@@ -739,48 +816,51 @@ function addItemCard(item) {
       Number(item.price).toLocaleString('en-NG');
   }
 
+  // Location
+  const location = document.createElement('p');
+  location.className = 'item-location';
+  location.textContent =
+    'Location: ' + (item.location || 'Not specified');
+
+  // Description
   const description = document.createElement('p');
+  description.className = 'item-description';
   description.textContent =
     item.description || 'No description provided.';
 
-  const locationLabel = document.createElement('p');
-  locationLabel.textContent =
-    'Location: ' + (item.location || 'Not specified');
-
-  const category = document.createElement('span');
-  category.className = 'tag';
-  category.textContent = item.category;
-
-  const visibilityLabel = document.createElement('p');
-
+  // Visibility
   const visibilityNames = {
     circles: 'My Circles Only',
     location: 'My Location',
     everyone: 'Everyone'
   };
 
-  visibilityLabel.textContent =
-    'Visibility: ' +
+  const visibility = document.createElement('p');
+  visibility.className = 'item-visibility';
+  visibility.textContent =
+    'Visible to: ' +
     (visibilityNames[item.visibility] || 'My Circles Only');
 
+  // Delete button
   const remove = document.createElement('button');
   remove.textContent = 'Delete Listing';
-  remove.className = 'action';
-  remove.style.marginTop = '12px';
+  remove.className = 'action item-delete';
 
   remove.onclick = function() {
     openDeletePopup(item.id);
   };
 
-  card.append(
+  content.append(
     category,
     title,
     price,
+    location,
     description,
-    locationLabel,
-    visibilityLabel,
+    visibility,
     remove
   );
+
+  card.appendChild(content);
 
   document.querySelector('main').insertBefore(
     card,
@@ -788,7 +868,6 @@ function addItemCard(item) {
   );
 }
 
-  
   
 
 
