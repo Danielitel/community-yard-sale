@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account - YardCircle</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f4f7f5;
+      color: #222;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: auto;
+    }
+
+    header {
+      text-align: center;
+      color: #176b4d;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    h2 {
+      color: #176b4d;
+      margin-top: 0;
+    }
+
+    .action {
+      background: #176b4d;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .logout {
+      background: #b83232;
+    }
+
+    .listing {
+      border: 1px solid #e5e5e5;
+      padding: 14px;
+      margin-top: 15px;
+      border-radius: 9px;
+    }
+
+    .listing img {
+      width: 100%;
+      max-height: 230px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .muted {
+      color: #666;
+      font-size: 14px;
+    }
+
+    a {
+      color: #176b4d;
+    }
+
+    #pageMessage {
+      margin: 15px 0;
+      color: #b83232;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <h1>YardCircle</h1>
+      <p>Your people. Your yard sale.</p>
+    </header>
+
+    <div class="card">
+      <h2>My Account</h2>
+
+      <p><strong>Name:</strong> <span id="displayName">Loading...</span></p>
+      <p><strong>Username:</strong> <span id="username">Loading...</span></p>
+      <p><strong>Email:</strong> <span id="email">Loading...</span></p>
+
+      <p id="pageMessage"></p>
+
+      <button class="action logout" id="logoutButton">
+        Log out
+      </button>
+
+      <p>
+        <a href="index.html">← Back to YardCircle</a>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>My Listings</h2>
+      <p class="muted">Items you have published on YardCircle.</p>
+      <div id="myListings">Loading your listings...</div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { createClient } from
+      'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL =
+      'https://zlecucxhxnvzwedqkbit.supabase.co';
+
+    
+const SUPABASE_KEY =
+  'sb_publishable_gITSSKHumqrM6lltdg6Eeg_2WAb13pY';
+
+
+    const client = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const message = document.getElementById('pageMessage');
+    const listingsBox = document.getElementById('myListings');
+
+    function showMessage(text) {
+      message.textContent = text;
+    }
+
+    async function loadAccount() {
+      const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
+
+      if (sessionError) {
+        showMessage(sessionError.message);
+        return;
+      }
+
+      const session = sessionData.session;
+
+      if (!session) {
+        window.location.href = 'auth.html';
+        return;
+      }
+
+      const user = session.user;
+
+      document.getElementById('email').textContent =
+        user.email || 'Not available';
+
+      const { data: profile, error: profileError } = await client
+        .from('profiles')
+        .select('username, display_name')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        showMessage('Could not load your profile: ' + profileError.message);
+      } else if (profile) {
+        document.getElementById('displayName').textContent =
+          profile.display_name || 'YardCircle Member';
+
+        document.getElementById('username').textContent =
+          profile.username ? '@' + profile.username : 'Not set';
+      } else {
+        document.getElementById('displayName').textContent =
+          'YardCircle Member';
+        document.getElementById('username').textContent =
+          'Not available';
+      }
+
+      await loadMyListings(user.id);
+    }
+
+    async function loadMyListings(userId) {
+      listingsBox.textContent = 'Loading your listings...';
+
+      const { data, error } = await client
+        .from('listings')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        listingsBox.textContent =
+          'Could not load listings: ' + error.message;
+        return;
+      }
+
+      listingsBox.replaceChildren();
+
+      if (!data || data.length === 0) {
+        listingsBox.textContent =
+          'You have not published any listings yet.';
+        return;
+      }
+
+      for (const item of data) {
+        const card = document.createElement('div');
+        card.className = 'listing';
+
+        if (item.image_url) {
+          const { data: imageData } = await client.storage
+            .from('listing-images')
+            .createSignedUrl(item.image_url, 3600);
+
+          if (imageData && imageData.signedUrl) {
+            const img = document.createElement('img');
+            img.src = imageData.signedUrl;
+            img.alt = item.title || 'Listing image';
+            card.appendChild(img);
+          }
+        }
+
+        const title = document.createElement('h3');
+        title.textContent = item.title || 'Untitled listing';
+        card.appendChild(title);
+
+        const price = document.createElement('p');
+        price.textContent = new Intl.NumberFormat('en-NG', {
+          style: 'currency',
+          currency: 'NGN',
+          maximumFractionDigits: 0
+        }).format(Number(item.price) || 0);
+        card.appendChild(price);
+
+        const category = document.createElement('p');
+        category.textContent = 'Category: ' + (item.category || 'Other');
+        card.appendChild(category);
+
+        if (item.description) {
+          const description = document.createElement('p');
+          description.textContent = item.description;
+          card.appendChild(description);
+        }
+
+        if (item.location) {
+          const location = document.createElement('p');
+          location.textContent = 'Location: ' + item.location;
+          card.appendChild(location);
+        }
+
+        const visibility = document.createElement('p');
+        const visibilityNames = {
+          circles: 'My Circles Only',
+          location: 'My Location',
+          everyone: 'Everyone'
+        };
+
+        visibility.textContent =
+          'Visibility: ' +
+          (visibilityNames[item.visibility] || item.visibility || 'Not set');
+
+        card.appendChild(visibility);
+
+        listingsBox.appendChild(card);
+      }
+    }
+
+    document.getElementById('logoutButton').addEventListener(
+      'click',
+      async () => {
+        const { error } = await client.auth.signOut();
+
+        if (error) {
+          showMessage('Could not log out: ' + error.message);
+          return;
+        }
+
+        window.location.href = 'index.html';
+      }
+    );
+
+    loadAccount().catch(error => {
+      showMessage('Something went wrong: ' + error.message);
+    });
+  </script>
+</body>
+</html>
