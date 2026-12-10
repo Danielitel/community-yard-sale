@@ -1251,11 +1251,6 @@ window.displaySavedItems = async function() {
     onlineItems.forEach(item => addItemCard(item));
     remainingLocalItems.forEach(item => addItemCard(item));
 
-  } catch (error) {
-    console.error('Could not load online listings:', error);
-
-    
-    localItems.forEach(item => addItemCard(item));
 }
 };
 
