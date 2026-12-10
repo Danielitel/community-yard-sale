@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b4d">
+<title>YardCircle – Join or Log in</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px 15px;
+  font-family: Arial, sans-serif;
+  background: #f5f7f5;
+  color: #202923;
+}
+
+header {
+  background: #176b4d;
+  color: white;
+  padding: 22px 18px;
+  border-radius: 15px;
+  text-align: center;
+}
+
+header h1 { margin: 0; }
+
+header p { font-size: 13px; }
+
+.card {
+  background: white;
+  max-width: 450px;
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px #0000000d;
+}
+
+h2 { font-size: 20px; }
+
+h3 { font-size: 17px; }
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  border: 1px solid #d5ddd7;
+  border-radius: 9px;
+}
+
+.action {
+  background: #176b4d;
+  color: white;
+  border: 0;
+  padding: 12px 15px;
+  border-radius: 9px;
+  width: 100%;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.password-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-row input { flex: 1; }
+
+.eye {
+  padding: 10px;
+  cursor: pointer;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 8px;
+}
+
+a { color: #176b4d; }
+
+.message {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.back {
+  display: block;
+  text-align: center;
+  margin: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>YardCircle</h1>
+  <p>Your people. Your yard sale.</p>
+</header>
+
+<div class="card">
+
+  <h2>Join YardCircle</h2>
+  <p>Create an account to become part of your community.</p>
+
+  <h3>Create an account</h3>
+
+  <input id="signupName" placeholder="Your full name">
+
+  <input id="signupUsername" placeholder="Choose a username">
+
+  <input id="signupEmail" type="email" placeholder="Email address">
+
+  <div class="password-row">
+    <input id="signupPassword" type="password"
+      placeholder="Create password">
+    <button type="button" class="eye"
+      onclick="togglePassword('signupPassword', this)">👁️</button>
+  </div>
+
+  <button class="action" onclick="signUp()">Register</button>
+
+  <p id="signupMessage" class="message"></p>
+
+  <hr>
+
+  <h3>Already a member? Log in</h3>
+
+  <input id="loginEmail" type="email" placeholder="Email address">
+
+  <div class="password-row">
+    <input id="loginPassword" type="password"
+      placeholder="Password">
+    <button type="button" class="eye"
+      onclick="togglePassword('loginPassword', this)">👁️</button>
+  </div>
+
+  <button class="action" onclick="signIn()">Log in</button>
+
+  <p id="loginMessage" class="message"></p>
+
+  <p style="text-align:right;">
+    <a href="#" onclick="showForgotPassword(); return false;">
+      Forgot password?
+    </a>
+  </p>
+
+  <div id="forgotPasswordForm" style="display:none;">
+    <hr>
+    <h3>Reset your password</h3>
+
+    <input id="resetEmail" type="email"
+      placeholder="Enter your email address">
+
+    <button class="action" onclick="sendPasswordReset()">
+      Send reset link
+    </button>
+
+    <p id="resetMessage" class="message"></p>
+  </div>
+
+  <div id="newPasswordForm" style="display:none;">
+    <hr>
+    <h3>Choose a new password</h3>
+
+    <div class="password-row">
+      <input id="newPassword" type="password"
+        placeholder="New password">
+      <button type="button" class="eye"
+        onclick="togglePassword('newPassword', this)">👁️</button>
+    </div>
+
+    <div class="password-row">
+      <input id="confirmNewPassword" type="password"
+        placeholder="Confirm new password">
+      <button type="button" class="eye"
+        onclick="togglePassword('confirmNewPassword', this)">👁️</button>
+    </div>
+
+    <button class="action" onclick="updatePassword()">
+      Save new password
+    </button>
+
+    <p id="newPasswordMessage" class="message"></p>
+  </div>
+
+  <button id="continueButton" class="action"
+    style="display:none;" onclick="goToAccount()">
+    Continue to my account
+  </button>
+
+</div>
+
+<a class="back" href="index.html">← Back to YardCircle</a>
+
+<script type="module">
+
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL =
+'https://zlecucxhxnvzwedqkbit.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_gITSSKHumqrM6lltdg6Eeg_2WAb13pY';
+
+const client = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+window.togglePassword = function(inputId, button) {
+  const input = document.getElementById(inputId);
+
+  if (input.type === 'password') {
+    input.type = 'text';
+    button.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    button.textContent = '👁️';
+  }
+};
+
+window.signUp = async function() {
+  const name = document.getElementById('signupName').value.trim();
+  const username = document.getElementById('signupUsername').value.trim().toLowerCase();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  const message = document.getElementById('signupMessage');
+
+  message.textContent = '';
+
+  if (!name || !username || !email || !password) {
+    message.textContent = 'Please fill in all registration fields.';
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = 'Password must be at least 8 characters.';
+    return;
+  }
+
+  const { data, error } = await client.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        username,
+        display_name: name
+      }
+    }
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  if (data.session) {
+    window.location.href = 'account.html';
+  } else {
+    message.textContent =
+      'Registration successful! Please check your email to confirm your account.';
+  }
+};
+
+window.signIn = async function() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const message = document.getElementById('loginMessage');
+
+  message.textContent = '';
+
+  if (!email || !password) {
+    message.textContent = 'Please enter your email and password.';
+    return;
+  }
+
+  const { error } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  window.location.href = 'account.html';
+};
+
+window.showForgotPassword = function() {
+  document.getElementById('forgotPasswordForm').style.display = 'block';
+};
+
+window.sendPasswordReset = async function() {
+  const email = document.getElementById('resetEmail').value.trim();
+  const message = document.getElementById('resetMessage');
+
+  if (!email) {
+    message.textContent = 'Please enter your email address.';
+    return;
+  }
+
+  message.textContent = 'Sending reset link...';
+
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: 'https://danielitel.github.io/community-yard-sale/auth.html'
+  });
+
+  message.textContent = error
+    ? error.message
+    : 'If an account exists with this email, a reset link will be sent.';
+};
+
+client.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY' && session) {
+    document.getElementById('newPasswordForm').style.display = 'block';
+    document.getElementById('forgotPasswordForm').style.display = 'none';
+  }
+});
+
+window.updatePassword = async function() {
+  const password = document.getElementById('newPassword').value;
+  const confirmPassword = document.getElementById('confirmNewPassword').value;
+  const message = document.getElementById('newPasswordMessage');
+
+  if (!password || !confirmPassword) {
+    message.textContent = 'Please fill in both password fields.';
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = 'Password must be at least 8 characters.';
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    message.textContent = 'Passwords do not match.';
+    return;
+  }
+
+  const { error } = await client.auth.updateUser({
+    password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = 'Password updated successfully!';
+};
+
+window.goToAccount = function() {
+  window.location.href = 'account.html';
+};
+
+const { data: { session } } = await client.auth.getSession();
+
+if (session) {
+  document.getElementById('continueButton').style.display = 'block';
+}
+
+</script>
+
+</body>
+</html>
