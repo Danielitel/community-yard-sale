@@ -916,6 +916,7 @@ window.displaySavedItems = async function() {
 
       onlineItems.push({
         id: row.id,
+        user_id: row.user_id,
         name: row.title,
         price: row.price,
         price_type: row.price_type,
@@ -1003,6 +1004,8 @@ function filterItems() {
   }
 
   if (data.session) {
+    window.currentUserId = data.session.user.id;
+    
   document.getElementById('logoutButton').style.display = 'block';
 
   document.getElementById('loginMessage').textContent =
@@ -1010,17 +1013,22 @@ function filterItems() {
 
   await window.loadAccountProfile();
   } else {
+    window.currentUserId = null;
     document.getElementById('logoutButton').style.display = 'none';
   }
+if (typeof window.displaySavedItems === 'function') {
+  window.displaySavedItems();
+}
+                                                                           
 });
+
+  
 
   console.log('YardCircle Supabase connected!');
 
 
 
-if (typeof window.displaySavedItems === 'function') {
-  window.displaySavedItems();
-}
+
   
 
 
@@ -1067,10 +1075,14 @@ window.signUp = async function() {
     return;
   }
 
-  message.textContent = data.session
-    ? 'Registration successful! You are logged in.'
-    : 'Registration successful! Please check your email to confirm your account.';
-};
+  if (data.session) {
+  window.currentUserId = data.session.user.id;
+  await window.displaySavedItems();
+}
+
+message.textContent = data.session
+  ? 'Registration successful! You are logged in.'
+  : 'Registration successful! Please check your email to confirm your account.';};
 
 window.signIn = async function() {
   const client = window.supabaseClient;
@@ -1084,19 +1096,22 @@ window.signIn = async function() {
   return;
   }
 
-  const { error } = await client.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
+  const { data, error } = await client.auth.signInWithPassword({
+  email: email,
+  password: password
+});
 
   if (error) {
     message.textContent = error.message;
     return;
   }
 
+  window.currentUserId = data.user.id;
+
   message.textContent = 'Welcome back! You are logged in.';
   document.getElementById('logoutButton').style.display = 'block';
   await window.loadAccountProfile();
+  await window.displaySavedItems();
 };
 
 
@@ -1112,6 +1127,9 @@ window.signOut = async function() {
 
   document.getElementById('logoutButton').style.display = 'none';
 
+  window.currentUserId = null;
+await window.displaySavedItems();
+  
   document.getElementById('accountWelcome').style.display = 'none';
 
   document.getElementById('accountDisplayName').textContent = '';
@@ -1156,6 +1174,13 @@ window.loadAccountProfile = async function() {
 window.toggleAccountPanel = function() {
   const panel = document.getElementById('accountPanel');
 
+  if (panel.style.display === 'none') {
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    panel.style.display = 'none';
+  }
+};
   window.togglePassword = function(inputId, button) {
   const password = document.getElementById(inputId);
 
@@ -1189,6 +1214,14 @@ window.sendPasswordReset = async function() {
   const { error } = await client.auth.resetPasswordForEmail(email, {
     redirectTo: 'https://danielitel.github.io/community-yard-sale/'
   });
+
+    if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = 'If an account exists with this email, a password reset link will be sent.';
+};
 
   
 window.updatePassword = async function() {
@@ -1229,23 +1262,13 @@ window.updatePassword = async function() {
 };
   
 
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
+  
 
-  message.textContent = 'If an account exists with this email, a password reset link will be sent.';
-};
+  
   
   
 
-  if (panel.style.display === 'none') {
-    panel.style.display = 'block';
-    panel.scrollIntoView({ behavior: 'smooth' });
-  } else {
-    panel.style.display = 'none';
-  }
-};
+  
   
 </script>
   
