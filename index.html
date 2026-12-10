@@ -1194,11 +1194,15 @@ window.displaySavedItems = async function() {
 
   const client = window.supabaseClient;
 
-  // If Supabase is not ready, show local listings
-  if (!client) {
-    localItems.forEach(item => addItemCard(item));
-    return;
-  }
+  
+// If Supabase is not ready, show local listings
+if (!client) {
+  alert('Supabase connection is not ready on the homepage.');
+
+  localItems.forEach(item => addItemCard(item));
+  return;
+}
+
 
   try {
     const { data, error } = await client
