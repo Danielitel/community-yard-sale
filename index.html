@@ -287,7 +287,6 @@ nav button {
   
   
 
-  <div class="card">
 
 <div class="card">
   <h2>Create a Listing</h2>
@@ -429,9 +428,11 @@ async function uploadListingImage(imageData, userId) {
 
   
 
+
 async function addItem() {
   const name = document.getElementById('itemName').value.trim();
-  const price = Number(document.getElementById('itemPrice').value);
+  const priceType = document.getElementById('itemPriceType').value;
+  const priceInput = document.getElementById('itemPrice').value.trim();
   const category = document.getElementById('itemCategory').value;
   const visibility = document.getElementById('itemVisibility').value;
   const location = document.getElementById('itemLocation').value.trim();
@@ -439,58 +440,84 @@ async function addItem() {
   const imageFile = document.getElementById('itemImage').files[0];
   const message = document.getElementById('message');
 
-  
+  let price = null;
 
-  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  if (priceType === 'fixed') {
+    price = Number(priceInput);
+  } else if (priceType === 'negotiable' && priceInput !== '') {
+    price = Number(priceInput);
+  }
 
-if (!session) {
-  message.textContent = 'Please log in before publishing a listing.';
-  return;
-}
+  if (!name || !category) {
+    message.textContent = 'Enter an item name and choose a category.';
+    return;
+  }
 
-  if (!name || price <= 0 || !category) {
-    message.textContent = 'Enter item name, valid price and category.';
+  if (
+    priceType === 'fixed' &&
+    (!priceInput || !Number.isFinite(price) || price <= 0)
+  ) {
+    message.textContent = 'Enter a valid amount for a fixed-price listing.';
+    return;
+  }
+
+  if (
+    priceType === 'negotiable' &&
+    priceInput !== '' &&
+    (!Number.isFinite(price) || price <= 0)
+  ) {
+    message.textContent = 'Enter a valid suggested amount or leave it blank.';
     return;
   }
 
   try {
-    
-let image = '';
-let imagePath = null;
+    const { data: { session } } =
+      await window.supabaseClient.auth.getSession();
 
-if (imageFile) {
-  image = await compressImage(imageFile);
+    if (!session) {
+      message.textContent = 'Please log in before publishing a listing.';
+      return;
+    }
 
-  imagePath = await uploadListingImage(
-    image,
-    session.user.id
-  );
-}
+    let image = '';
+    let imagePath = null;
 
-const { error: listingError } = await window.supabaseClient
-  .from('listings')
-  .insert({
-    user_id: session.user.id,
-    title: name,
-    price: price,
-    category: category,
-    description: description,
-    visibility: visibility,
-    location: location,
-    image_url: imagePath
-  });
+    if (imageFile) {
+      image = await compressImage(imageFile);
 
-if (listingError) {
-  throw listingError;
-}
+      imagePath = await uploadListingImage(
+        image,
+        session.user.id
+      );
+    }
 
+    const { error: listingError } = await window.supabaseClient
+      .from('listings')
+      .insert({
+        user_id: session.user.id,
+        title: name,
+        price: price,
+        price_type: priceType,
+        category: category,
+        description: description,
+        visibility: visibility,
+        location: location,
+        image_url: imagePath
+      });
 
-    const items = JSON.parse(localStorage.getItem('yardItems') || '[]');
+    if (listingError) {
+      throw listingError;
+    }
+
+    const items = JSON.parse(
+      localStorage.getItem('yardItems') || '[]'
+    );
 
     const item = {
       id: Date.now(),
       name,
       price,
+      price_type: priceType,
       category,
       description,
       visibility,
@@ -503,10 +530,11 @@ if (listingError) {
 
     addItemCard(item);
 
-    message.textContent = 'Your item has been published!';
+    message.textContent = 'Your listing has been published!';
 
     document.getElementById('itemName').value = '';
     document.getElementById('itemPrice').value = '';
+    document.getElementById('itemPriceType').value = 'free';
     document.getElementById('itemCategory').value = '';
     document.getElementById('itemVisibility').value = 'circles';
     document.getElementById('itemLocation').value = '';
@@ -518,9 +546,12 @@ if (listingError) {
     preview.style.display = 'none';
 
   } catch (error) {
-    message.textContent = 'Could not publish listing. Try a smaller photo or check browser storage.';
+    console.error('Listing publishing error:', error);
+    message.textContent =
+      'Could not publish listing: ' + error.message;
   }
 }
+
 
 
 document.getElementById('itemImage').addEventListener('change', function() {
@@ -668,24 +699,7 @@ listing = data;
 }
 
 
- function addItemCard(item) {
-  const card = document.createElement('div');
-  card.className = 'card item saved-item';
-  card.dataset.category = item.category;
-   card.dataset.location = item.location || '';
-
-  const title = document.createElement('h2');
-  title.textContent = item.name;
-
-   if (item.image) {
-  const photo = document.createElement('img');
-
-  photo.src = item.image;
-  photo.alt = item.name;
-  photo.style.width = '100%';
-  photo.style.maxHeight = '230px';
-  photo.style.objectFit = 'cover';
-  photo.style.borderRadius = '10px';
+ 
 
 function addItemCard(item) {
   const card = document.createElement('div');
@@ -825,6 +839,7 @@ window.displaySavedItems = async function() {
         id: row.id,
         name: row.title,
         price: row.price,
+        price_type: row.price_type,
         category: row.category,
         description: row.description,
         visibility: row.visibility,
