@@ -186,6 +186,126 @@ nav button {
   width: 100%;
   margin: 12px 0 0;
 }
+
+  
+/* New YardCircle Listing Card Design */
+
+.item-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px;
+}
+
+.item-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #202923;
+  overflow-wrap: anywhere;
+}
+
+.price-badge {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.badge-free {
+  background: #e4f5e9;
+  color: #176b4d;
+}
+
+.badge-fixed {
+  background: #fde8e7;
+  color: #c62828;
+}
+
+.badge-negotiable {
+  background: #e5efff;
+  color: #2457a6;
+}
+
+.item-image-area {
+  position: relative;
+  width: 100%;
+}
+
+.item-image-area img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.item-category {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  background: white;
+  color: #176b4d;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.item-image-placeholder {
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf2ee;
+  color: #718078;
+}
+
+.item-content {
+  padding: 15px;
+}
+
+.item-price {
+  color: #176b4d;
+  font-size: 20px;
+}
+
+.suggested-price {
+  color: #626d66;
+  font-size: 13px;
+}
+
+.make-offer-section {
+  margin-top: 18px;
+  padding: 15px;
+  background: #f3f8f4;
+  border: 1px solid #dcebe0;
+  border-radius: 10px;
+}
+
+.make-offer-section h3 {
+  margin: 0 0 7px;
+  color: #176b4d;
+  font-size: 17px;
+}
+
+.make-offer-section p {
+  font-size: 13px;
+}
+
+.offer-form {
+  margin-top: 12px;
+}
+
+.offer-form button {
+  margin-top: 8px;
+}
+
+.offer-message {
+  margin-top: 8px;
+  font-weight: 600;
+  }
+  
   
   
 </style>
@@ -796,39 +916,103 @@ function addItemCard(item) {
   category.className = 'tag';
   category.textContent = item.category;
 
-  // Item name
+function addItemCard(item) {
+  const card = document.createElement('div');
+  card.className = 'card item saved-item';
+  card.dataset.category = item.category;
+  card.dataset.location = item.location || '';
+
+  const priceType = (item.price_type || 'fixed').toLowerCase();
+
+  // Card heading
+  const heading = document.createElement('div');
+  heading.className = 'item-heading';
+
   const title = document.createElement('h2');
   title.textContent = item.name;
 
-  // Price
-  const price = document.createElement('strong');
-  const priceType = item.price_type || 'fixed';
+  const priceBadge = document.createElement('span');
+  priceBadge.className = 'price-badge';
 
   if (priceType === 'free') {
-    price.textContent = 'FREE';
+    priceBadge.textContent = 'FREE';
+    priceBadge.classList.add('badge-free');
   } else if (priceType === 'negotiable') {
-    price.textContent = item.price
-      ? 'Negotiable · Suggested price: ₦' +
-        Number(item.price).toLocaleString('en-NG')
-      : 'Negotiable';
+    priceBadge.textContent = 'NEGOTIABLE';
+    priceBadge.classList.add('badge-negotiable');
+  } else {
+    priceBadge.textContent = 'FIXED PRICE';
+    priceBadge.classList.add('badge-fixed');
+  }
+
+  heading.append(title, priceBadge);
+  card.appendChild(heading);
+
+  // Product image and category
+  const imageArea = document.createElement('div');
+  imageArea.className = 'item-image-area';
+
+  if (item.image) {
+    const photo = document.createElement('img');
+    photo.src = item.image;
+    photo.alt = item.name;
+    imageArea.appendChild(photo);
+  } else {
+    const placeholder = document.createElement('div');
+    placeholder.className = 'item-image-placeholder';
+    placeholder.textContent = 'No image available';
+    imageArea.appendChild(placeholder);
+  }
+
+  const category = document.createElement('span');
+  category.className = 'item-category';
+  category.textContent = item.category || 'Other';
+  imageArea.appendChild(category);
+
+  card.appendChild(imageArea);
+
+  // Listing information
+  const content = document.createElement('div');
+  content.className = 'item-content';
+
+  const price = document.createElement('strong');
+  price.className = 'item-price';
+
+  if (priceType === 'free') {
+  price.textContent = 'Free';
+  content.appendChild(price);
+  }
+  
+  } else if (priceType === 'negotiable') {
+    price.textContent = 'Negotiable';
+
+    if (item.price) {
+      const suggested = document.createElement('p');
+      suggested.className = 'suggested-price';
+      suggested.textContent =
+        'Suggested price: ₦' +
+        Number(item.price).toLocaleString('en-NG');
+      content.appendChild(price);
+      content.appendChild(suggested);
+    } else {
+      content.appendChild(price);
+    }
   } else {
     price.textContent = '₦' +
       Number(item.price).toLocaleString('en-NG');
+    content.appendChild(price);
   }
 
-  // Location
   const location = document.createElement('p');
   location.className = 'item-location';
   location.textContent =
     'Location: ' + (item.location || 'Not specified');
 
-  // Description
   const description = document.createElement('p');
   description.className = 'item-description';
   description.textContent =
     item.description || 'No description provided.';
 
-  // Visibility
   const visibilityNames = {
     circles: 'My Circles Only',
     location: 'My Location',
@@ -841,7 +1025,82 @@ function addItemCard(item) {
     'Visible to: ' +
     (visibilityNames[item.visibility] || 'My Circles Only');
 
-  // Delete button
+  content.append(
+    location,
+    description,
+    visibility
+  );
+
+  // Make an Offer section for Negotiable listings
+  if (
+    priceType === 'negotiable' &&
+    item.user_id !== window.currentUserId
+  ) {
+    const offerSection = document.createElement('div');
+    offerSection.className = 'make-offer-section';
+
+    const offerTitle = document.createElement('h3');
+    offerTitle.textContent = 'Make an Offer';
+
+    const offerDescription = document.createElement('p');
+    offerDescription.textContent =
+      'Suggest a price you are willing to pay.';
+
+    const offerForm = document.createElement('form');
+    offerForm.className = 'offer-form';
+
+    const amountInput = document.createElement('input');
+    amountInput.type = 'number';
+    amountInput.min = '0.01';
+    amountInput.step = '0.01';
+    amountInput.placeholder = 'Enter your offer amount (₦)';
+    amountInput.required = true;
+
+    const offerButton = document.createElement('button');
+    offerButton.type = 'submit';
+    offerButton.className = 'action';
+    offerButton.textContent = 'Submit Offer';
+
+    const offerMessage = document.createElement('p');
+    offerMessage.className = 'offer-message';
+
+    offerForm.append(amountInput, offerButton, offerMessage);
+
+    offerForm.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      if (typeof window.submitOffer !== 'function') {
+        offerMessage.textContent =
+          'Offer submission is not connected yet.';
+        return;
+      }
+
+      offerButton.disabled = true;
+      offerMessage.textContent = 'Submitting offer...';
+
+      try {
+        await window.submitOffer(
+          item.id,
+          Number(amountInput.value),
+          offerMessage
+        );
+      } catch (error) {
+        offerMessage.textContent = error.message;
+      } finally {
+        offerButton.disabled = false;
+      }
+    });
+
+    offerSection.append(
+      offerTitle,
+      offerDescription,
+      offerForm
+    );
+
+    content.appendChild(offerSection);
+  }
+
+  // Delete listing button
   const remove = document.createElement('button');
   remove.textContent = 'Delete Listing';
   remove.className = 'action item-delete';
@@ -850,16 +1109,7 @@ function addItemCard(item) {
     openDeletePopup(item.id);
   };
 
-  content.append(
-    category,
-    title,
-    price,
-    location,
-    description,
-    visibility,
-    remove
-  );
-
+  content.appendChild(remove);
   card.appendChild(content);
 
   document.querySelector('main').insertBefore(
@@ -868,8 +1118,69 @@ function addItemCard(item) {
   );
 }
 
+
   
 
+window.submitOffer = async function(listingId, amount, messageElement) {
+  const client = window.supabaseClient;
+  const userId = window.currentUserId;
+
+  if (!client || !userId) {
+    messageElement.textContent =
+      'Please log in before making an offer.';
+    return;
+  }
+
+  if (!amount || amount <= 0) {
+    messageElement.textContent =
+      'Please enter a valid offer amount.';
+    return;
+  }
+
+  try {
+    // Check whether this member already has an offer
+    const { data: existingOffer, error: checkError } = await client
+      .from('offers')
+      .select('id')
+      .eq('listing_id', listingId)
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (checkError) throw checkError;
+
+    if (existingOffer) {
+      // Update the existing offer
+      const { error: updateError } = await client
+        .from('offers')
+        .update({ amount: amount })
+        .eq('id', existingOffer.id);
+
+      if (updateError) throw updateError;
+
+      messageElement.textContent =
+        'Your offer has been updated successfully!';
+    } else {
+      // Submit a new offer
+      const { error: insertError } = await client
+        .from('offers')
+        .insert({
+          listing_id: listingId,
+          user_id: userId,
+          amount: amount
+        });
+
+      if (insertError) throw insertError;
+
+      messageElement.textContent =
+        'Your offer has been submitted successfully!';
+    }
+  } catch (error) {
+    console.error('Offer submission failed:', error);
+    messageElement.textContent =
+      error.message || 'Could not submit your offer. Please try again.';
+  }
+};
+  
 
 
   
