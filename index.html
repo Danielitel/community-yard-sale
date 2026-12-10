@@ -892,34 +892,10 @@ listing = data;
 
 
  
-
-
 function addItemCard(item) {
   const card = document.createElement('div');
   card.className = 'card item saved-item';
-  card.dataset.category = item.category;
-  card.dataset.location = item.location || '';
-
-  // Item photo
-  if (item.image) {
-    const photo = document.createElement('img');
-    photo.src = item.image;
-    photo.alt = item.name;
-    card.appendChild(photo);
-  }
-
-  const content = document.createElement('div');
-  content.className = 'item-content';
-
-  // Category
-  const category = document.createElement('span');
-  category.className = 'tag';
-  category.textContent = item.category;
-
-function addItemCard(item) {
-  const card = document.createElement('div');
-  card.className = 'card item saved-item';
-  card.dataset.category = item.category;
+  card.dataset.category = item.category || 'Other';
   card.dataset.location = item.location || '';
 
   const priceType = (item.price_type || 'fixed').toLowerCase();
@@ -948,7 +924,7 @@ function addItemCard(item) {
   heading.append(title, priceBadge);
   card.appendChild(heading);
 
-  // Product image and category
+  // Product image
   const imageArea = document.createElement('div');
   imageArea.className = 'item-image-area';
 
@@ -979,28 +955,23 @@ function addItemCard(item) {
   price.className = 'item-price';
 
   if (priceType === 'free') {
-  price.textContent = 'Free';
-  content.appendChild(price);
-  }
-  
+    price.textContent = 'Free';
   } else if (priceType === 'negotiable') {
     price.textContent = 'Negotiable';
-
-    if (item.price) {
-      const suggested = document.createElement('p');
-      suggested.className = 'suggested-price';
-      suggested.textContent =
-        'Suggested price: ₦' +
-        Number(item.price).toLocaleString('en-NG');
-      content.appendChild(price);
-      content.appendChild(suggested);
-    } else {
-      content.appendChild(price);
-    }
   } else {
     price.textContent = '₦' +
       Number(item.price).toLocaleString('en-NG');
-    content.appendChild(price);
+  }
+
+  content.appendChild(price);
+
+  if (priceType === 'negotiable' && item.price) {
+    const suggested = document.createElement('p');
+    suggested.className = 'suggested-price';
+    suggested.textContent =
+      'Suggested price: ₦' +
+      Number(item.price).toLocaleString('en-NG');
+    content.appendChild(suggested);
   }
 
   const location = document.createElement('p');
@@ -1025,15 +996,12 @@ function addItemCard(item) {
     'Visible to: ' +
     (visibilityNames[item.visibility] || 'My Circles Only');
 
-  content.append(
-    location,
-    description,
-    visibility
-  );
+  content.append(location, description, visibility);
 
-  // Make an Offer section for Negotiable listings
+  // Make an Offer for another member's Negotiable listing
   if (
     priceType === 'negotiable' &&
+    item.user_id &&
     item.user_id !== window.currentUserId
   ) {
     const offerSection = document.createElement('div');
@@ -1100,7 +1068,7 @@ function addItemCard(item) {
     content.appendChild(offerSection);
   }
 
-  // Delete listing button
+  // Delete listing
   const remove = document.createElement('button');
   remove.textContent = 'Delete Listing';
   remove.className = 'action item-delete';
@@ -1116,7 +1084,11 @@ function addItemCard(item) {
     card,
     document.querySelector('main').children[1]
   );
-}
+  }
+  
+
+
+        
 
 
   
