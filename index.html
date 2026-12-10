@@ -288,13 +288,30 @@ nav button {
   
 
   <div class="card">
-  <h2>Sell an item</h2>
 
-  <input id="itemName" placeholder="Item name">
+<div class="card">
+  <h2>Create a Listing</h2>
+  <p>Make an item available to your community.</p>
 
-  <input id="itemPrice" type="number"
-    placeholder="Price in naira">
+  <label for="itemName">Item name</label>
+  <input id="itemName" placeholder="e.g. Used refrigerator">
 
+  <label for="itemPriceType">How would you like to make it available?</label>
+  <select id="itemPriceType">
+    <option value="free">Free</option>
+    <option value="fixed">Fixed Price</option>
+    <option value="negotiable">Negotiable</option>
+  </select>
+
+  <label for="itemPrice">Amount (₦) — optional for Free and Negotiable</label>
+  <input
+    id="itemPrice"
+    type="number"
+    min="0"
+    placeholder="Enter amount in naira"
+  >
+
+  <label for="itemCategory">Category</label>
   <select id="itemCategory">
     <option value="">Choose category</option>
     <option>Electronics</option>
@@ -306,44 +323,45 @@ nav button {
   </select>
 
   <label for="itemVisibility">Who can see this listing?</label>
-
   <select id="itemVisibility">
     <option value="circles">My Circles Only</option>
     <option value="location">My Location</option>
     <option value="everyone">Everyone</option>
   </select>
 
-    <label for="itemLocation">Item location</label>
+  <label for="itemLocation">Item location</label>
+  <input
+    id="itemLocation"
+    placeholder="e.g. Ayobo, Lagos"
+  >
 
-<input
-  id="itemLocation"
-  placeholder="e.g. Ayobo, Lagos"
->
+  <label for="itemImage">Upload item photo</label>
+  <input
+    type="file"
+    id="itemImage"
+    accept="image/*"
+  >
 
-<label for="itemImage">Upload item photo</label>
+  <img
+    id="imagePreview"
+    style="display:none; width:100%; max-height:250px; object-fit:contain; border-radius:10px; margin-top:10px;"
+    alt="Item photo preview"
+  >
 
-<input
-  type="file"
-  id="itemImage"
-  accept="image/*"
->
-
-<img
-  id="imagePreview"
-  style="display:none; width:100%; max-height:250px; object-fit:contain; border-radius:10px; margin-top:10px;"
-  alt="Item photo preview"
->
-    
-  <textarea id="itemDescription"
+  <label for="itemDescription">Description</label>
+  <textarea
+    id="itemDescription"
     placeholder="Describe your item"
-    rows="3"></textarea>
+    rows="3"
+  ></textarea>
 
   <button class="action" onclick="addItem()">
-    Publish listing
+    Publish Listing
   </button>
 
   <p id="message"></p>
 </div>
+
 
 
   
@@ -668,50 +686,94 @@ listing = data;
   photo.style.maxHeight = '230px';
   photo.style.objectFit = 'cover';
   photo.style.borderRadius = '10px';
-  photo.style.marginBottom = '10px';
 
-  card.appendChild(photo);
-   }
+function addItemCard(item) {
+  const card = document.createElement('div');
+  card.className = 'card item saved-item';
+  card.dataset.category = item.category;
+  card.dataset.location = item.location || '';
+
+  const title = document.createElement('h2');
+  title.textContent = item.name;
+
+  if (item.image) {
+    const photo = document.createElement('img');
+
+    photo.src = item.image;
+    photo.alt = item.name;
+    photo.style.width = '100%';
+    photo.style.maxHeight = '230px';
+    photo.style.objectFit = 'cover';
+    photo.style.borderRadius = '10px';
+    photo.style.marginBottom = '10px';
+
+    card.appendChild(photo);
+  }
 
   const price = document.createElement('strong');
-  price.textContent = '₦' + Number(item.price).toLocaleString('en-NG');
+  const priceType = item.price_type || 'fixed';
+
+  if (priceType === 'free') {
+    price.textContent = 'FREE';
+  } else if (priceType === 'negotiable') {
+    price.textContent = item.price
+      ? 'Negotiable · Suggested price: ₦' +
+        Number(item.price).toLocaleString('en-NG')
+      : 'Negotiable';
+  } else {
+    price.textContent = '₦' +
+      Number(item.price).toLocaleString('en-NG');
+  }
 
   const description = document.createElement('p');
-  description.textContent = item.description || 'No description provided.';
-   const locationLabel = document.createElement('p');
-locationLabel.textContent = '📍 ' + (item.location || 'Location not specified');
+  description.textContent =
+    item.description || 'No description provided.';
+
+  const locationLabel = document.createElement('p');
+  locationLabel.textContent =
+    'Location: ' + (item.location || 'Not specified');
 
   const category = document.createElement('span');
   category.className = 'tag';
   category.textContent = item.category;
 
-   const visibilityLabel = document.createElement('p');
+  const visibilityLabel = document.createElement('p');
 
-const visibilityNames = {
-  circles: 'My Circles Only',
-  location: 'My Location',
-  everyone: 'Everyone'
-};
+  const visibilityNames = {
+    circles: 'My Circles Only',
+    location: 'My Location',
+    everyone: 'Everyone'
+  };
 
-visibilityLabel.textContent =
-  'Visibility: ' + (visibilityNames[item.visibility] || 'My Circles Only');
+  visibilityLabel.textContent =
+    'Visibility: ' +
+    (visibilityNames[item.visibility] || 'My Circles Only');
 
   const remove = document.createElement('button');
-  remove.textContent = 'Delete listing';
+  remove.textContent = 'Delete Listing';
   remove.className = 'action';
   remove.style.marginTop = '12px';
 
   remove.onclick = function() {
-  openDeletePopup(item.id);
-};
+    openDeletePopup(item.id);
+  };
 
-  card.append(category, title, price, description, locationLabel, visibilityLabel, remove);
+  card.append(
+    category,
+    title,
+    price,
+    description,
+    locationLabel,
+    visibilityLabel,
+    remove
+  );
 
   document.querySelector('main').insertBefore(
     card,
     document.querySelector('main').children[1]
   );
 }
+
   
   
 
