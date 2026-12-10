@@ -1248,11 +1248,19 @@ window.displaySavedItems = async function() {
       !onlineKeys.has(`${item.name}|${item.price}`)
     );
 
+    
     onlineItems.forEach(item => addItemCard(item));
     remainingLocalItems.forEach(item => addItemCard(item));
 
-}
+  } catch (error) {
+    console.error('Could not load online listings:', error);
+
+    alert('Could not load online listings: ' + error.message);
+
+    localItems.forEach(item => addItemCard(item));
+  }
 };
+
 
 
 function filterItems() {
