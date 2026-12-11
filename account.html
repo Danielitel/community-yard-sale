@@ -77,6 +77,40 @@
       font-size: 14px;
     }
 
+    
+    .account-menu {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      padding-bottom: 5px;
+    }
+
+    .account-tab {
+      flex: 1;
+      min-width: 115px;
+      padding: 12px 10px;
+      border: 1px solid #dce5df;
+      border-radius: 8px;
+      background: white;
+      color: #176b4d;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .account-tab.active {
+      background: #176b4d;
+      color: white;
+      border-color: #176b4d;
+    }
+
+    .account-section[hidden] {
+      display: none;
+    }
+    
+
     a {
       color: #176b4d;
     }
@@ -96,6 +130,7 @@
       <p>Your people. Your yard sale.</p>
     </header>
 
+    
     <div class="card">
       <h2>My Account</h2>
 
@@ -114,13 +149,38 @@
       </p>
     </div>
 
-    <div class="card">
+    <nav class="account-menu">
+      <button class="account-tab active" data-section="profileSection">
+        My Profile
+      </button>
+
+      <button class="account-tab" data-section="listingsSection">
+        My Listings
+      </button>
+
+      <button class="account-tab" data-section="biddingSection">
+        Bidding / Offers
+      </button>
+    </nav>
+
+    <section id="profileSection" class="card account-section">
+      <h2>My Profile</h2>
+      <p class="muted">Manage your YardCircle identity.</p>
+      <p>Profile management will be added here.</p>
+    </section>
+
+    <section id="listingsSection" class="card account-section" hidden>
       <h2>My Listings</h2>
       <p class="muted">Items you have published on YardCircle.</p>
       <div id="myListings">Loading your listings...</div>
-    </div>
+    </section>
 
-  </div>
+    <section id="biddingSection" class="card account-section" hidden>
+      <h2>Bidding / Offers</h2>
+      <p class="muted">Manage offers received and offers you have made.</p>
+      <p>Offer management will be added here.</p>
+    </section>
+
 
   <script type="module">
     import { createClient } from
@@ -357,6 +417,34 @@ const SUPABASE_KEY =
         window.location.href = 'index.html';
       }
     );
+
+    
+    // Account menu navigation
+    const accountTabs = document.querySelectorAll('.account-tab');
+    const accountSections = document.querySelectorAll('.account-section');
+
+    accountTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        accountTabs.forEach(button => {
+          button.classList.remove('active');
+        });
+
+        accountSections.forEach(section => {
+          section.hidden = true;
+        });
+
+        tab.classList.add('active');
+
+        const targetSection = document.getElementById(
+          tab.dataset.section
+        );
+
+        if (targetSection) {
+          targetSection.hidden = false;
+        }
+      });
+    });
+    
 
     loadAccount().catch(error => {
       showMessage('Something went wrong: ' + error.message);
