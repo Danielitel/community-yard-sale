@@ -1068,28 +1068,7 @@ function addItemCard(item) {
     content.appendChild(offerSection);
   }
 
-    // Offers Received for the listing owner
-  if (
-    priceType === 'negotiable' &&
-    item.user_id &&
-    item.user_id === window.currentUserId
-  ) {
-    const receivedOffers = document.createElement('div');
-    receivedOffers.className = 'offers-received-section';
-
-    const offersTitle = document.createElement('h3');
-    offersTitle.textContent = 'Offers Received';
-
-    const offersList = document.createElement('div');
-    offersList.className = 'offers-list';
-
-    receivedOffers.append(offersTitle, offersList);
-    content.appendChild(receivedOffers);
-
-    if (typeof window.loadListingOffers === 'function') {
-      window.loadListingOffers(item.id, offersList);
-    }
-  }
+    
 
   // Delete listing
   const remove = document.createElement('button');
@@ -1201,6 +1180,7 @@ window.submitOffer = async function(listingId, amount, messageElement) {
 
   
 
+
 window.loadListingOffers = async function(listingId, container) {
   const client = window.supabaseClient;
 
@@ -1263,18 +1243,31 @@ window.loadListingOffers = async function(listingId, container) {
           button.onclick = async function() {
             button.disabled = true;
 
-            const { error: updateError } = await client
-              .from('offers')
-              .update({ status: newStatus })
-              .eq('id', offer.id);
+            try {
+              if (newStatus === 'accepted') {
+                const { error: acceptError } = await client.rpc(
+                  'accept_listing_offer',
+                  { p_offer_id: offer.id }
+                );
 
-            if (updateError) {
-              alert(updateError.message);
+                if (acceptError) throw acceptError;
+
+              } else {
+                const { error: declineError } = await client
+                  .from('offers')
+                  .update({ status: 'declined' })
+                  .eq('id', offer.id)
+                  .eq('status', 'pending');
+
+                if (declineError) throw declineError;
+              }
+
+              await window.loadListingOffers(listingId, container);
+
+            } catch (error) {
+              alert(error.message);
               button.disabled = false;
-              return;
             }
-
-            await window.loadListingOffers(listingId, container);
           };
 
           offerCard.appendChild(button);
