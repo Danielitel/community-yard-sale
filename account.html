@@ -109,6 +109,66 @@
     .account-section[hidden] {
       display: none;
     }
+
+    
+    .profile-display {
+      text-align: center;
+    }
+
+    #profileAvatar,
+    .avatar-placeholder {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 15px auto;
+    }
+
+    #profileAvatar {
+      object-fit: cover;
+    }
+
+    .avatar-placeholder {
+      background: #e5eee9;
+      color: #176b4d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .profile-details {
+      text-align: left;
+      margin: 20px 0;
+      padding: 15px;
+      background: #f4f7f5;
+      border-radius: 9px;
+    }
+
+    #profileEditForm label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    #profileEditForm input,
+    #profileEditForm textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 7px;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    #profileEditForm textarea {
+      resize: vertical;
+    }
+
+    #profileEditForm button {
+      margin-top: 15px;
+    }
+    
     
 
     a {
@@ -163,16 +223,89 @@
       </button>
     </nav>
 
+
     <section id="profileSection" class="card account-section">
       <h2>My Profile</h2>
-      <p class="muted">Manage your YardCircle identity.</p>
-      <p>Profile management will be added here.</p>
-    </section>
+      <p class="muted">Your identity in the YardCircle community.</p>
 
-    <section id="listingsSection" class="card account-section" hidden>
-      <h2>My Listings</h2>
-      <p class="muted">Items you have published on YardCircle.</p>
-      <div id="myListings">Loading your listings...</div>
+      <div class="profile-display">
+        <img
+          id="profileAvatar"
+          src=""
+          alt="Profile picture"
+          hidden
+        >
+
+        <div id="avatarPlaceholder" class="avatar-placeholder">
+          Profile Picture
+        </div>
+
+        <h3 id="profileDisplayName">Loading...</h3>
+        <p id="profileUsername" class="muted"></p>
+
+        <div class="profile-details">
+          <p><strong>About Me:</strong> <span id="profileAbout">Not added</span></p>
+          <p><strong>Profession:</strong> <span id="profileProfession">Not added</span></p>
+          <p><strong>Location:</strong> <span id="profileLocation">Not added</span></p>
+        </div>
+
+        <button type="button" class="action" id="editProfileButton">
+          Edit Profile
+        </button>
+      </div>
+
+      <form id="profileEditForm" hidden>
+        <h3>Edit Your Profile</h3>
+
+        <label for="profilePictureInput">Profile Picture</label>
+        <input
+          type="file"
+          id="profilePictureInput"
+          accept="image/*"
+        >
+
+        <label for="editDisplayName">Display Name</label>
+        <input
+          type="text"
+          id="editDisplayName"
+          maxlength="60"
+          required
+        >
+
+        <label for="editAbout">About Me</label>
+        <textarea
+          id="editAbout"
+          maxlength="500"
+          rows="4"
+          placeholder="Tell the community about yourself."
+        ></textarea>
+
+        <label for="editProfession">Profession / Occupation</label>
+        <input
+          type="text"
+          id="editProfession"
+          maxlength="100"
+          placeholder="Your profession or occupation"
+        >
+
+        <label for="editLocation">Location (Optional)</label>
+        <input
+          type="text"
+          id="editLocation"
+          maxlength="100"
+          placeholder="Your town or area"
+        >
+
+        <p id="profileFormMessage"></p>
+
+        <button type="submit" class="action" id="saveProfileButton">
+          Save Changes
+        </button>
+
+        <button type="button" class="action" id="cancelProfileButton">
+          Cancel
+        </button>
+      </form>
     </section>
 
     <section id="biddingSection" class="card account-section" hidden>
@@ -226,24 +359,63 @@ const SUPABASE_KEY =
 
       const { data: profile, error: profileError } = await client
         .from('profiles')
-        .select('username, display_name')
+        .select('username, display_name, avatar_url, about_me, profession, location')
         .eq('id', user.id)
         .maybeSingle();
 
+      
       if (profileError) {
         showMessage('Could not load your profile: ' + profileError.message);
-      } else if (profile) {
-        document.getElementById('displayName').textContent =
-          profile.display_name || 'YardCircle Member';
-
-        document.getElementById('username').textContent =
-          profile.username ? '@' + profile.username : 'Not set';
       } else {
-        document.getElementById('displayName').textContent =
-          'YardCircle Member';
+        const memberProfile = profile || {};
+
+        const displayName =
+          memberProfile.display_name || 'YardCircle Member';
+
+        document.getElementById('displayName').textContent = displayName;
         document.getElementById('username').textContent =
-          'Not available';
+          memberProfile.username ? '@' + memberProfile.username : 'Not set';
+
+        document.getElementById('profileDisplayName').textContent =
+          displayName;
+
+        document.getElementById('profileUsername').textContent =
+          memberProfile.username ? '@' + memberProfile.username : '';
+
+        document.getElementById('profileAbout').textContent =
+          memberProfile.about_me || 'Not added';
+
+        document.getElementById('profileProfession').textContent =
+          memberProfile.profession || 'Not added';
+
+        document.getElementById('profileLocation').textContent =
+          memberProfile.location || 'Not added';
+
+        document.getElementById('editDisplayName').value =
+          memberProfile.display_name || '';
+
+        document.getElementById('editAbout').value =
+          memberProfile.about_me || '';
+
+        document.getElementById('editProfession').value =
+          memberProfile.profession || '';
+
+        document.getElementById('editLocation').value =
+          memberProfile.location || '';
+
+        const avatar = document.getElementById('profileAvatar');
+        const placeholder = document.getElementById('avatarPlaceholder');
+
+        if (memberProfile.avatar_url) {
+          avatar.src = memberProfile.avatar_url;
+          avatar.hidden = false;
+          placeholder.hidden = true;
+        } else {
+          avatar.hidden = true;
+          placeholder.hidden = false;
+        }
       }
+
 
       await loadMyListings(user.id);
     }
@@ -444,6 +616,151 @@ const SUPABASE_KEY =
         }
       });
     });
+
+
+    // Open profile editing form
+    document.getElementById('editProfileButton').addEventListener(
+      'click',
+      () => {
+        document.getElementById('profileEditForm').hidden = false;
+        document.getElementById('editProfileButton').hidden = true;
+      }
+    );
+
+    // Cancel profile editing
+    document.getElementById('cancelProfileButton').addEventListener(
+      'click',
+      () => {
+        document.getElementById('profileEditForm').hidden = true;
+        document.getElementById('editProfileButton').hidden = false;
+      }
+    );
+
+
+    
+    // Save profile information
+    document.getElementById('profileEditForm').addEventListener(
+      'submit',
+      async (event) => {
+        event.preventDefault();
+
+        const saveButton = document.getElementById('saveProfileButton');
+        const formMessage = document.getElementById('profileFormMessage');
+
+        const { data: sessionData } = await client.auth.getSession();
+        const user = sessionData.session?.user;
+
+        if (!user) {
+          formMessage.textContent = 'Please log in again.';
+          return;
+        }
+
+        const displayName =
+          document.getElementById('editDisplayName').value.trim();
+
+        if (!displayName) {
+          formMessage.textContent = 'Please enter your display name.';
+          return;
+        }
+
+        saveButton.disabled = true;
+        formMessage.textContent = 'Saving your profile...';
+
+        
+        try {
+          const pictureInput = document.getElementById('profilePictureInput');
+          const pictureFile = pictureInput.files[0];
+
+          let avatarUrl = null;
+
+          if (pictureFile) {
+            if (!pictureFile.type.startsWith('image/')) {
+              throw new Error('Please select a valid image.');
+            }
+
+            if (pictureFile.size > 5 * 1024 * 1024) {
+              throw new Error('Picture must not exceed 5MB.');
+            }
+
+            const extension = pictureFile.type.split('/')[1]
+              .replace('jpeg', 'jpg');
+
+            const filePath = user.id + '/profile.' + extension;
+
+            formMessage.textContent = 'Uploading profile picture...';
+
+            const { error: uploadError } = await client.storage
+              .from('profile-pictures')
+              .upload(filePath, pictureFile, {
+                upsert: true,
+                contentType: pictureFile.type
+              });
+
+            if (uploadError) throw uploadError;
+
+            const { data: publicData } = client.storage
+              .from('profile-pictures')
+              .getPublicUrl(filePath);
+
+            avatarUrl = publicData.publicUrl;
+          }
+
+          const profileUpdates = {
+            display_name: displayName,
+            about_me: document.getElementById('editAbout').value.trim(),
+            profession: document.getElementById('editProfession').value.trim(),
+            location: document.getElementById('editLocation').value.trim()
+          };
+
+          if (avatarUrl) {
+            profileUpdates.avatar_url = avatarUrl;
+          }
+
+          const { error } = await client
+            .from('profiles')
+            .update(profileUpdates)
+            .eq('id', user.id);
+
+          if (error) throw error;
+
+
+          document.getElementById('displayName').textContent = displayName;
+          document.getElementById('profileDisplayName').textContent = displayName;
+
+          document.getElementById('profileAbout').textContent =
+            document.getElementById('editAbout').value.trim() || 'Not added';
+
+          document.getElementById('profileProfession').textContent =
+            document.getElementById('editProfession').value.trim() || 'Not added';
+
+         
+          if (avatarUrl) {
+            const avatar = document.getElementById('profileAvatar');
+            avatar.src = avatarUrl;
+            avatar.hidden = false;
+            document.getElementById('avatarPlaceholder').hidden = true;
+          }
+
+          document.getElementById('profilePictureInput').value = '';
+          
+          
+    
+          document.getElementById('profileLocation').textContent =
+            document.getElementById('editLocation').value.trim() || 'Not added';
+
+          formMessage.textContent = 'Profile saved successfully!';
+
+          document.getElementById('profileEditForm').hidden = true;
+          document.getElementById('editProfileButton').hidden = false;
+
+        } catch (error) {
+          formMessage.textContent = 'Could not save profile: ' + error.message;
+        } finally {
+          saveButton.disabled = false;
+        }
+      }
+    );
+    
     
 
     loadAccount().catch(error => {
