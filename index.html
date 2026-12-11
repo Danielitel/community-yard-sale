@@ -1068,6 +1068,29 @@ function addItemCard(item) {
     content.appendChild(offerSection);
   }
 
+    // Offers Received for the listing owner
+  if (
+    priceType === 'negotiable' &&
+    item.user_id &&
+    item.user_id === window.currentUserId
+  ) {
+    const receivedOffers = document.createElement('div');
+    receivedOffers.className = 'offers-received-section';
+
+    const offersTitle = document.createElement('h3');
+    offersTitle.textContent = 'Offers Received';
+
+    const offersList = document.createElement('div');
+    offersList.className = 'offers-list';
+
+    receivedOffers.append(offersTitle, offersList);
+    content.appendChild(receivedOffers);
+
+    if (typeof window.loadListingOffers === 'function') {
+      window.loadListingOffers(item.id, offersList);
+    }
+  }
+
   // Delete listing
   const remove = document.createElement('button');
   remove.textContent = 'Delete Listing';
@@ -1154,6 +1177,97 @@ window.submitOffer = async function(listingId, amount, messageElement) {
 };
   
 
+window.loadListingOffers = async function(listingId, container) {
+  const client = window.supabaseClient;
+
+  container.textContent = 'Loading offers...';
+
+  try {
+    const { data: offers, error } = await client
+      .from('offers')
+      .select('id, amount, status, user_id')
+      .eq('listing_id', listingId)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    container.replaceChildren();
+
+    if (!offers || offers.length === 0) {
+      container.textContent = 'No offers received yet.';
+      return;
+    }
+
+    const userIds = [...new Set(offers.map(offer => offer.user_id))];
+
+    const { data: profiles, error: profileError } = await client
+      .from('profiles')
+      .select('id, username, display_name')
+      .in('id', userIds);
+
+    if (profileError) throw profileError;
+
+    offers.forEach(offer => {
+      const profile = profiles.find(p => p.id === offer.user_id);
+
+      const offerCard = document.createElement('div');
+      offerCard.className = 'received-offer-card';
+
+      const member = document.createElement('p');
+      member.textContent =
+        (profile?.display_name || 'Member') +
+        ' (@' + (profile?.username || 'unknown') + ')';
+
+      const amount = document.createElement('strong');
+      amount.textContent =
+        'Offer: ₦' + Number(offer.amount).toLocaleString('en-NG');
+
+      const status = document.createElement('p');
+      status.textContent =
+        'Status: ' + offer.status.toUpperCase();
+
+      offerCard.append(member, amount, status);
+
+      if (offer.status === 'pending') {
+        ['accepted', 'declined'].forEach(newStatus => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'action';
+          button.textContent =
+            newStatus === 'accepted' ? 'Accept' : 'Decline';
+
+          button.onclick = async function() {
+            button.disabled = true;
+
+            const { error: updateError } = await client
+              .from('offers')
+              .update({ status: newStatus })
+              .eq('id', offer.id);
+
+            if (updateError) {
+              alert(updateError.message);
+              button.disabled = false;
+              return;
+            }
+
+            await window.loadListingOffers(listingId, container);
+          };
+
+          offerCard.appendChild(button);
+        });
+      }
+
+      container.appendChild(offerCard);
+    });
+
+  } catch (error) {
+    console.error('Could not load listing offers:', error);
+    container.textContent = 'Could not load offers: ' + error.message;
+  }
+};
+
+
+  
 
   
 window.displaySavedItems = async function() {
