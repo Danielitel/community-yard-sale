@@ -1130,13 +1130,28 @@ window.submitOffer = async function(listingId, amount, messageElement) {
     messageElement.textContent =
       'Please enter a valid offer amount.';
     return;
+
+window.submitOffer = async function(listingId, amount, messageElement) {
+  const client = window.supabaseClient;
+  const userId = window.currentUserId;
+
+  if (!client || !userId) {
+    messageElement.textContent =
+      'Please log in before making an offer.';
+    return;
+  }
+
+  if (!amount || Number(amount) <= 0) {
+    messageElement.textContent =
+      'Please enter a valid offer amount.';
+    return;
   }
 
   try {
     // Check whether this member already has an offer
     const { data: existingOffer, error: checkError } = await client
       .from('offers')
-      .select('id')
+      .select('id, status')
       .eq('listing_id', listingId)
       .eq('user_id', userId)
       .maybeSingle();
@@ -1144,16 +1159,23 @@ window.submitOffer = async function(listingId, amount, messageElement) {
     if (checkError) throw checkError;
 
     if (existingOffer) {
-      // Update the existing offer
+      // Only pending offers can be updated
+      if (existingOffer.status !== 'pending') {
+        messageElement.textContent =
+          'This offer has already been finalized and cannot be changed.';
+        return;
+      }
+
       const { error: updateError } = await client
         .from('offers')
-        .update({ amount: amount })
+        .update({ amount: Number(amount) })
         .eq('id', existingOffer.id);
 
       if (updateError) throw updateError;
 
       messageElement.textContent =
         'Your offer has been updated successfully!';
+
     } else {
       // Submit a new offer
       const { error: insertError } = await client
@@ -1161,7 +1183,7 @@ window.submitOffer = async function(listingId, amount, messageElement) {
         .insert({
           listing_id: listingId,
           user_id: userId,
-          amount: amount
+          amount: Number(amount)
         });
 
       if (insertError) throw insertError;
@@ -1169,12 +1191,14 @@ window.submitOffer = async function(listingId, amount, messageElement) {
       messageElement.textContent =
         'Your offer has been submitted successfully!';
     }
+
   } catch (error) {
     console.error('Offer submission failed:', error);
     messageElement.textContent =
       error.message || 'Could not submit your offer. Please try again.';
   }
 };
+
   
 
 window.loadListingOffers = async function(listingId, container) {
@@ -1292,9 +1316,10 @@ if (!client) {
 
   try {
     const { data, error } = await client
-      .from('listings')
-      .select('*')
-      .order('created_at', { ascending: false });
+  .from('listings')
+  .select('*')
+  .eq('status', 'available')
+  .order('created_at', { ascending: false });
 
     if (error) throw error;
 
