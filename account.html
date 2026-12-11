@@ -370,11 +370,24 @@
   <div id="myListings">Loading your listings...</div>
     </section>
 
-    <section id="biddingSection" class="card account-section" hidden>
-      <h2>Bidding / Offers</h2>
-      <p class="muted">Manage offers received and offers you have made.</p>
-      <p>Offer management will be added here.</p>
-    </section>
+    
+<section id="biddingSection" class="card account-section" hidden>
+  <h2>Bidding / Offers</h2>
+  <p class="muted">
+    Manage offers received and offers you have made.
+  </p>
+
+  <div id="receivedOffersAccount">
+    <h3>Offers Received</h3>
+    <p>Loading offers received...</p>
+  </div>
+
+  <div id="madeOffersAccount">
+    <h3>Offers Made</h3>
+    <p>Loading your submitted offers...</p>
+  </div>
+</section>
+
 
 
   <script type="module">
@@ -611,80 +624,17 @@ card.appendChild(price);
         };
 
         visibility.textContent =
-          'Visibility: ' +
-          (visibilityNames[item.visibility] || item.visibility || 'Not set');
+  'Visibility: ' +
+  (visibilityNames[item.visibility] || item.visibility || 'Not set');
 
+
+
+        
         
         card.appendChild(visibility);
 
-        // Show received offers for Negotiable listings
-        if (item.price_type === 'negotiable') {
-          const offersSection = document.createElement('div');
-          offersSection.className = 'offers-received-section';
-
-          const offersTitle = document.createElement('h4');
-          offersTitle.textContent = 'Offers Received';
-
-          const offersList = document.createElement('div');
-          offersList.textContent = 'Loading offers...';
-
-          offersSection.append(offersTitle, offersList);
-          card.appendChild(offersSection);
-
-          try {
-            const { data: offers, error: offersError } = await client
-              .from('offers')
-              .select('id, amount, status, user_id')
-              .eq('listing_id', item.id)
-              .order('created_at', { ascending: false });
-
-            if (offersError) throw offersError;
-
-            offersList.replaceChildren();
-
-            if (!offers || offers.length === 0) {
-              offersList.textContent = 'No offers received yet.';
-            } else {
-              const userIds = [...new Set(offers.map(offer => offer.user_id))];
-
-              const { data: profiles, error: profilesError } = await client
-                .from('profiles')
-                .select('id, username, display_name')
-                .in('id', userIds);
-
-              if (profilesError) throw profilesError;
-
-              for (const offer of offers) {
-                const profile = profiles.find(
-                  p => p.id === offer.user_id
-                );
-
-                const offerCard = document.createElement('div');
-                offerCard.className = 'received-offer-card';
-
-                const member = document.createElement('p');
-                member.textContent =
-                  (profile?.display_name || 'Member') +
-                  ' (@' + (profile?.username || 'unknown') + ')';
-
-                const amount = document.createElement('p');
-                amount.textContent =
-                  'Offer: ₦' +
-                  Number(offer.amount).toLocaleString('en-NG');
-
-                const status = document.createElement('p');
-                status.textContent =
-                  'Status: ' + offer.status.toUpperCase();
-
-                offerCard.append(member, amount, status);
-                offersList.appendChild(offerCard);
-              }
-            }
-          } catch (error) {
-            offersList.textContent =
-              'Could not load offers: ' + error.message;
-          }
-        }
+    
+        
 
         listingsBox.appendChild(card);
 
