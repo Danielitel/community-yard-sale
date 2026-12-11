@@ -517,6 +517,7 @@ if (missingIds.length) {
 
 
       await loadMyListings(user.id);
+await loadAccountOffers(user.id);
     }
 
     async function loadMyListings(userId) {
@@ -640,6 +641,271 @@ card.appendChild(price);
 
       }
     }
+
+
+
+    
+async function loadAccountOffers(userId) {
+  const receivedBox = document.getElementById('receivedOffersAccount');
+  const madeBox = document.getElementById('madeOffersAccount');
+
+  receivedBox.textContent = 'Loading offers received...';
+  madeBox.textContent = 'Loading your submitted offers...';
+
+  try {
+    // Load listings owned by this member
+    const { data: myListings, error: listingError } = await client
+      .from('listings')
+      .select('id, title')
+      .eq('user_id', userId);
+
+    if (listingError) throw listingError;
+
+    const listingIds = (myListings || []).map(item => item.id);
+
+    receivedBox.replaceChildren();
+
+    const receivedTitle = document.createElement('h3');
+    receivedTitle.textContent = 'Offers Received';
+    receivedBox.appendChild(receivedTitle);
+
+    if (listingIds.length === 0) {
+      receivedBox.appendChild(document.createTextNode(
+        'You have not received any offers yet.'
+      ));
+    } else {
+      const { data: received, error: receivedError } = await client
+        .from('offers')
+        .select('id, listing_id, amount, status, user_id')
+        .in('listing_id', listingIds)
+        .order('created_at', { ascending: false });
+
+      if (receivedError) throw receivedError;
+
+      if (!received || received.length === 0) {
+        receivedBox.appendChild(document.createTextNode(
+          'You have not received any offers yet.'
+        ));
+      } else {
+        const memberIds = [...new Set(
+          received.map(offer => offer.user_id)
+        )];
+
+        const { data: profiles, error: profilesError } = await client
+          .from('profiles')
+          .select('id, username, display_name')
+          .in('id', memberIds);
+
+        if (profilesError) throw profilesError;
+
+        for (const listing of myListings) {
+          const listingOffers = received.filter(
+            offer => offer.listing_id === listing.id
+          );
+
+          if (listingOffers.length === 0) continue;
+
+          const group = document.createElement('div');
+          group.className = 'offers-received-section';
+
+          const heading = document.createElement('h4');
+          heading.textContent = listing.title || 'Untitled listing';
+          group.appendChild(heading);
+
+          for (const offer of listingOffers) {
+            const profile = profiles.find(
+              p => p.id === offer.user_id
+            );
+
+            const card = document.createElement('div');
+            card.className = 'received-offer-card';
+
+            const member = document.createElement('p');
+            member.textContent =
+              (profile?.display_name || 'Member') +
+              ' (@' + (profile?.username || 'unknown') + ')';
+
+            const amount = document.createElement('p');
+            amount.textContent =
+              'Offer: ₦' +
+              Number(offer.amount).toLocaleString('en-NG');
+
+            const status = document.createElement('p');
+            status.textContent =
+              'Status: ' + offer.status.toUpperCase();
+
+            card.append(member, amount, status);
+
+            if (offer.status === 'pending') {
+              const acceptButton = document.createElement('button');
+              acceptButton.type = 'button';
+              acceptButton.className = 'action';
+              acceptButton.textContent = 'Accept';
+
+              const declineButton = document.createElement('button');
+              declineButton.type = 'button';
+              declineButton.className = 'action';
+              declineButton.textContent = 'Decline';
+
+              acceptButton.onclick = async () => {
+                acceptButton.disabled = true;
+                declineButton.disabled = true;
+
+                const { error } = await client.rpc(
+                  'accept_listing_offer',
+                  { p_offer_id: offer.id }
+                );
+
+                if (error) {
+                  alert(error.message);
+                  acceptButton.disabled = false;
+                  declineButton.disabled = false;
+                  return;
+                }
+
+                await loadAccountOffers(userId);
+              };
+
+              declineButton.onclick = async () => {
+                acceptButton.disabled = true;
+                declineButton.disabled = true;
+
+                const { error } = await client
+                  .from('offers')
+                  .update({ status: 'declined' })
+                  .eq('id', offer.id)
+                  .eq('status', 'pending');
+
+                if (error) {
+                  alert(error.message);
+                  acceptButton.disabled = false;
+                  declineButton.disabled = false;
+                  return;
+                }
+
+                await loadAccountOffers(userId);
+              };
+
+              card.append(acceptButton, declineButton);
+            }
+
+            group.appendChild(card);
+          }
+
+          receivedBox.appendChild(group);
+        }
+      }
+    }
+
+    // Load offers made by this member
+    const { data: made, error: madeError } = await client
+      .from('offers')
+      .select('id, listing_id, amount, status')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+
+    if (madeError) throw madeError;
+
+    madeBox.replaceChildren();
+
+    const madeTitle = document.createElement('h3');
+    madeTitle.textContent = 'Offers Made';
+    madeBox.appendChild(madeTitle);
+
+    if (!made || made.length === 0) {
+      madeBox.appendChild(document.createTextNode(
+        'You have not made any offers yet.'
+      ));
+      return;
+    }
+
+    const offeredListingIds = [...new Set(
+      made.map(offer => offer.listing_id)
+    )];
+
+    const { data: offeredListings, error: offeredListingError } =
+      await client
+        .from('listings')
+        .select('id, title')
+        .in('id', offeredListingIds);
+
+    if (offeredListingError) throw offeredListingError;
+
+    for (const offer of made) {
+      const listing = offeredListings.find(
+        item => item.id === offer.listing_id
+      );
+
+      const card = document.createElement('div');
+      card.className = 'received-offer-card';
+
+      const title = document.createElement('p');
+      title.textContent =
+        'Listing: ' + (listing?.title || 'Listing unavailable');
+
+      const amount = document.createElement('p');
+      amount.textContent =
+        'Your offer: ₦' +
+        Number(offer.amount).toLocaleString('en-NG');
+
+      const status = document.createElement('p');
+      status.textContent =
+        'Status: ' + offer.status.toUpperCase();
+
+      card.append(title, amount, status);
+
+      if (offer.status === 'pending') {
+        const amountInput = document.createElement('input');
+        amountInput.type = 'number';
+        amountInput.min = '1';
+        amountInput.placeholder = 'Enter new offer amount';
+        amountInput.value = offer.amount;
+
+        const updateButton = document.createElement('button');
+        updateButton.type = 'button';
+        updateButton.className = 'action';
+        updateButton.textContent = 'Update Offer';
+
+        updateButton.onclick = async () => {
+          const newAmount = Number(amountInput.value);
+
+          if (!newAmount || newAmount <= 0) {
+            alert('Please enter a valid offer amount.');
+            return;
+          }
+
+          updateButton.disabled = true;
+
+          const { error } = await client
+            .from('offers')
+            .update({ amount: newAmount })
+            .eq('id', offer.id)
+            .eq('status', 'pending');
+
+          if (error) {
+            alert(error.message);
+            updateButton.disabled = false;
+            return;
+          }
+
+          await loadAccountOffers(userId);
+        };
+
+        card.append(amountInput, updateButton);
+      }
+
+      madeBox.appendChild(card);
+    }
+
+  } catch (error) {
+    console.error('Could not load account offers:', error);
+    receivedBox.textContent =
+      'Could not load offers received: ' + error.message;
+    madeBox.textContent =
+      'Could not load offers made: ' + error.message;
+  }
+    }
+    
 
     document.getElementById('logoutButton').addEventListener(
       'click',
