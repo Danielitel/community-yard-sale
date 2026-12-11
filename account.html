@@ -354,16 +354,28 @@ const SUPABASE_KEY =
 
       const user = session.user;
 
-console.log('Account elements:', {
-  email: !!document.getElementById('email'),
-  displayName: !!document.getElementById('displayName'),
-  username: !!document.getElementById('username'),
-  profileDisplayName: !!document.getElementById('profileDisplayName'),
-  profileUsername: !!document.getElementById('profileUsername'),
-  profileAbout: !!document.getElementById('profileAbout'),
-  profileProfession: !!document.getElementById('profileProfession'),
-  profileLocation: !!document.getElementById('profileLocation')
-});
+const checkIds = [
+  'email',
+  'displayName',
+  'username',
+  'profileDisplayName',
+  'profileUsername',
+  'profileAbout',
+  'profileProfession',
+  'profileLocation',
+  'editDisplayName',
+  'editAbout',
+  'editProfession',
+  'editLocation'
+];
+
+const missingIds = checkIds.filter(
+  id => !document.getElementById(id)
+);
+
+if (missingIds.length) {
+  throw new Error('Missing HTML elements: ' + missingIds.join(', '));
+}
       
 
       document.getElementById('email').textContent =
