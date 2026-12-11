@@ -58,19 +58,41 @@
     }
 
     .listing {
-      border: 1px solid #e5e5e5;
-      padding: 14px;
-      margin-top: 15px;
-      border-radius: 9px;
-    }
+  border: 1px solid #e1e9e4;
+  padding: 16px;
+  margin-top: 18px;
+  border-radius: 12px;
+  background: #fff;
+}
 
-    .listing img {
-      width: 100%;
-      max-height: 230px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
+.listing img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-bottom: 12px;
+}
+
+.listing h3 {
+  margin: 5px 0 10px;
+  color: #176b4d;
+  font-size: 18px;
+}
+
+.price-type {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+}
+    
+.listing p {
+  line-height: 1.5;
+  margin: 7px 0;
+}
 
     .muted {
       color: #666;
@@ -495,16 +517,45 @@ if (missingIds.length) {
         }
 
         const title = document.createElement('h3');
-        title.textContent = item.title || 'Untitled listing';
-        card.appendChild(title);
+title.textContent = item.title || 'Untitled listing';
+card.appendChild(title);
 
-        const price = document.createElement('p');
-        price.textContent = new Intl.NumberFormat('en-NG', {
-          style: 'currency',
-          currency: 'NGN',
-          maximumFractionDigits: 0
-        }).format(Number(item.price) || 0);
-        card.appendChild(price);
+// Pricing type label
+const priceType = document.createElement('span');
+priceType.className = 'price-type';
+
+if (item.price_type === 'free') {
+  priceType.textContent = 'FREE';
+  priceType.style.background = '#e5f5eb';
+  priceType.style.color = '#176b4d';
+} else if (item.price_type === 'fixed') {
+  priceType.textContent = 'FIXED PRICE';
+  priceType.style.background = '#fdeaea';
+  priceType.style.color = '#b83232';
+} else if (item.price_type === 'negotiable') {
+  priceType.textContent = 'NEGOTIABLE';
+  priceType.style.background = '#e8f0fe';
+  priceType.style.color = '#2457a6';
+}
+
+card.appendChild(priceType);
+
+// Listing price
+const price = document.createElement('p');
+
+if (item.price_type === 'free') {
+  price.textContent = 'Free';
+} else if (item.price_type === 'negotiable' && !item.price) {
+  price.textContent = 'Open to offers';
+} else {
+  price.textContent = new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency: 'NGN',
+    maximumFractionDigits: 0
+  }).format(Number(item.price) || 0);
+}
+
+card.appendChild(price);
 
         const category = document.createElement('p');
         category.textContent = 'Category: ' + (item.category || 'Other');
