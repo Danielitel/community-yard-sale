@@ -1355,7 +1355,162 @@ async function loadAccountOffers(userId) {
         }
       }
     );
-    
+
+
+    // Compress listing image before upload
+func// Upload replacement listing image
+async function uploadListingImage(imageData, userId) {
+  const client = window.supabaseClient;
+
+  const response = await fetch(imageData);
+  const imageBlob = await response.blob();
+
+  const filePath = userId + '/' + crypto.randomUUID() + '.jpg';
+
+  const { data, error } = await client.storage
+    .from('listing-images')
+    .upload(filePath, imageBlob, {
+      contentType: 'image/jpeg',
+      upsert: false
+    });
+
+  if (error) {
+    throw error;
+  }
+
+  return data.path;
+}
+
+
+    // Save edited listing
+document.getElementById('editListingForm').addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  const client = window.supabaseClient;
+  const message = document.getElementById('editListingMessage');
+  const saveButton = this.querySelector('button[type="submit"]');
+
+  const listingId = document.getElementById('editListingId').value;
+  const name = document.getElementById('editItemName').value.trim();
+  const priceType = document.getElementById('editItemPriceType').value;
+  const priceInput = document.getElementById('editItemPrice').value.trim();
+  const category = document.getElementById('editItemCategory').value;
+  const visibility = document.getElementById('editItemVisibility').value;
+  const location = document.getElementById('editItemLocation').value.trim();
+  const description = document.getElementById('editItemDescription').value.trim();
+  const imageFile = document.getElementById('editItemImage').files[0];
+
+  let price = null;
+
+  if (priceType === 'fixed') {
+    price = Number(priceInput);
+  } else if (priceType === 'negotiable' && priceInput !== '') {
+    price = Number(priceInput);
+  }
+
+  if (!name || !category) {
+    message.textContent = 'Enter an item name and choose a category.';
+    return;
+  }
+
+  if (
+    priceType === 'fixed' &&
+    (!priceInput || !Number.isFinite(price) || price <= 0)
+  ) {
+    message.textContent = 'Enter a valid amount for a fixed-price listing.';
+    return;
+  }
+
+  if (
+    priceType === 'negotiable' &&
+    priceInput !== '' &&
+    (!Number.isFinite(price) || price <= 0)
+  ) {
+    message.textContent = 'Enter a valid suggested amount or leave it blank.';
+    return;
+  }
+
+  saveButton.disabled = true;
+  message.textContent = 'Saving changes...';
+
+  try {
+    const { data: { session } } = await client.auth.getSession();
+
+    if (!session) {
+      throw new Error('Please log in again.');
+    }
+
+    // Confirm ownership and availability
+    const { data: listing, error: checkError } = await client
+      .from('listings')
+      .select('id, user_id, image_url, status')
+      .eq('id', listingId)
+      .eq('user_id', session.user.id)
+      .single();
+
+    if (checkError) throw checkError;
+
+    if (listing.status !== 'available') {
+      const { data: acceptedOffer, error: offerError } = await client
+        .from('offers')
+        .select('id')
+        .eq('listing_id', listingId)
+        .eq('status', 'accepted')
+        .maybeSingle();
+
+      if (offerError) throw offerError;
+
+      if (acceptedOffer) {
+        throw new Error('Listings with accepted offers cannot be edited.');
+      }
+
+      throw new Error('Restore this listing before editing it.');
+    }
+
+    // Preserve existing photo unless a replacement is selected
+    let imagePath = listing.image_url;
+
+    if (imageFile) {
+      const compressedImage = await compressImage(imageFile);
+
+      imagePath = await uploadListingImage(
+        compressedImage,
+        session.user.id
+      );
+    }
+
+    const { error: updateError } = await client
+      .from('listings')
+      .update({
+        title: name,
+        price: price,
+        price_type: priceType,
+        category: category,
+        description: description,
+        visibility: visibility,
+        location: location,
+        image_url: imagePath
+      })
+      .eq('id', listingId)
+      .eq('user_id', session.user.id);
+
+    if (updateError) throw updateError;
+
+    message.textContent = 'Listing updated successfully!';
+
+    document.getElementById('editListingContainer').hidden = true;
+
+    document.getElementById('editItemImage').value = '';
+
+    await loadMyListings(session.user.id);
+
+  } catch (error) {
+    console.error('Listing update failed:', error);
+    message.textContent = error.message || 'Could not update listing.';
+  } finally {
+    saveButton.disabled = false;
+  }
+});
     
 
     loadAccount().catch(error => {
