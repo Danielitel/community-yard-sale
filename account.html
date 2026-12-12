@@ -224,7 +224,41 @@
     #profileEditForm button {
       margin-top: 15px;
     }
-    
+
+    #editListingContainer {
+  margin-top: 20px;
+  padding: 18px;
+  background: #f4f7f5;
+  border: 1px solid #dce8e0;
+  border-radius: 10px;
+}
+
+#editListingContainer label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+#editListingContainer input,
+#editListingContainer select,
+#editListingContainer textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+#editListingContainer textarea {
+  resize: vertical;
+}
+
+#editListingContainer button {
+  margin-top: 15px;
+}
     
 
     a {
@@ -397,6 +431,76 @@
   <h2>My Listings</h2>
   <p class="muted">Items you have published on YardCircle.</p>
   <div id="myListings">Loading your listings...</div>
+
+<div id="editListingContainer" hidden>
+  <h3>Edit Listing</h3>
+
+  <form id="editListingForm">
+    <input type="hidden" id="editListingId">
+
+    <label for="editItemName">Item name</label>
+    <input id="editItemName" type="text" required>
+
+    <label for="editItemPriceType">Pricing type</label>
+    <select id="editItemPriceType" required>
+      <option value="free">Free</option>
+      <option value="fixed">Fixed Price</option>
+      <option value="negotiable">Negotiable</option>
+    </select>
+
+    <label for="editItemPrice">Amount (₦)</label>
+    <input id="editItemPrice" type="number" min="0">
+
+    <label for="editItemCategory">Category</label>
+    <select id="editItemCategory" required>
+      <option value="">Choose category</option>
+      <option>Electronics</option>
+      <option>Furniture</option>
+      <option>Clothing</option>
+      <option>Home items</option>
+      <option>Vehicles</option>
+      <option>Other</option>
+    </select>
+
+    <label for="editItemVisibility">Who can see this listing?</label>
+    <select id="editItemVisibility" required>
+      <option value="circles">My Circles Only</option>
+      <option value="location">My Location</option>
+      <option value="everyone">Everyone</option>
+    </select>
+
+    <label for="editItemLocation">Item location</label>
+    <input id="editItemLocation" type="text">
+
+    <label for="editItemImage">Change item photo (optional)</label>
+    <input type="file" id="editItemImage" accept="image/*">
+
+    <img
+      id="editImagePreview"
+      alt="Listing photo preview"
+      hidden
+      style="width:100%; max-height:250px; object-fit:contain; border-radius:10px; margin-top:10px;"
+    >
+
+    <label for="editItemDescription">Description</label>
+    <textarea
+      id="editItemDescription"
+      rows="5"
+      placeholder="Describe your item"
+    ></textarea>
+
+    <p id="editListingMessage"></p>
+
+    <button type="submit" class="action">
+      Save Changes
+    </button>
+
+    <button type="button" class="action" id="cancelEditListing">
+      Cancel
+    </button>
+  </form>
+</div>
+      
     </section>
 
     
@@ -704,9 +808,53 @@ if (!acceptedOffer) {
   editButton.className = 'action';
   editButton.textContent = 'Edit Listing';
 
-  editButton.onclick = () => {
-    alert('Edit Listing feature coming next.');
-  };
+  editButton.onclick = async () => {
+  document.getElementById('editListingId').value = item.id;
+
+  document.getElementById('editItemName').value =
+    item.title || '';
+
+  document.getElementById('editItemPriceType').value =
+    item.price_type || 'fixed';
+
+  document.getElementById('editItemPrice').value =
+    item.price || '';
+
+  document.getElementById('editItemCategory').value =
+    item.category || '';
+
+  document.getElementById('editItemVisibility').value =
+    item.visibility || 'everyone';
+
+  document.getElementById('editItemLocation').value =
+    item.location || '';
+
+  document.getElementById('editItemDescription').value =
+    item.description || '';
+
+  const preview = document.getElementById('editImagePreview');
+
+  preview.hidden = true;
+  preview.removeAttribute('src');
+
+  if (item.image_url) {
+    const { data, error } = await client.storage
+      .from('listing-images')
+      .createSignedUrl(item.image_url, 3600);
+
+    if (!error && data?.signedUrl) {
+      preview.src = data.signedUrl;
+      preview.hidden = false;
+    }
+  }
+
+  document.getElementById('editListingContainer').hidden = false;
+
+  document.getElementById('editListingContainer').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+};
 
   card.appendChild(editButton);
 }
