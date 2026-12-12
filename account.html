@@ -635,6 +635,74 @@ card.appendChild(price);
         card.appendChild(visibility);
 
     
+// Listing availability status
+const listingStatus = document.createElement('p');
+listingStatus.style.fontWeight = 'bold';
+
+const hasAcceptedOffer = item.status === 'unavailable';
+
+if (hasAcceptedOffer) {
+  const { data: acceptedOffer } = await client
+    .from('offers')
+    .select('id')
+    .eq('listing_id', item.id)
+    .eq('status', 'accepted')
+    .maybeSingle();
+
+  if (acceptedOffer) {
+    listingStatus.textContent = 'Status: ACCEPTED OFFER';
+    listingStatus.style.color = '#2457a6';
+  } else {
+    listingStatus.textContent = 'Status: UNAVAILABLE';
+    listingStatus.style.color = '#777';
+  }
+} else {
+  listingStatus.textContent =
+    'Status: ' + (item.status || 'available').toUpperCase();
+
+  listingStatus.style.color =
+    item.status === 'unavailable' ? '#777' : '#176b4d';
+}
+
+card.appendChild(listingStatus);
+
+// Availability control
+if (!hasAcceptedOffer || listingStatus.textContent !== 'Status: ACCEPTED OFFER') {
+  const availabilityButton = document.createElement('button');
+  availabilityButton.type = 'button';
+  availabilityButton.className = 'action';
+
+  const isAvailable = item.status !== 'unavailable';
+
+  availabilityButton.textContent = isAvailable
+    ? 'Mark Unavailable'
+    : 'Restore Listing';
+
+  availabilityButton.onclick = async () => {
+    availabilityButton.disabled = true;
+
+    const newStatus = isAvailable ? 'unavailable' : 'available';
+
+    const { error } = await client.rpc(
+      'set_listing_availability',
+      {
+        p_listing_id: item.id,
+        p_status: newStatus
+      }
+    );
+
+    if (error) {
+      alert(error.message);
+      availabilityButton.disabled = false;
+      return;
+    }
+
+    await loadMyListings(userId);
+  };
+
+  card.appendChild(availabilityButton);
+    }
+    
         
 
         listingsBox.appendChild(card);
