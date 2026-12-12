@@ -1539,6 +1539,21 @@ document.getElementById('editListingForm').addEventListener('submit', async func
 
     if (updateError) throw updateError;
 
+    // Delete the previous photo after successful replacement
+if (
+  imageFile &&
+  listing.image_url &&
+  listing.image_url !== imagePath
+) {
+  const { error: deleteError } = await client.storage
+    .from('listing-images')
+    .remove([listing.image_url]);
+
+  if (deleteError) {
+    console.error('Old photo could not be deleted:', deleteError);
+  }
+}
+
     message.textContent = 'Listing updated successfully!';
 
     document.getElementById('editListingContainer').hidden = true;
