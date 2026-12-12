@@ -235,6 +235,35 @@
       margin: 15px 0;
       color: #b83232;
     }
+
+
+.listing-status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  margin: 10px 0;
+}
+
+.status-available {
+  background: #e5f5eb;
+  color: #176b4d;
+}
+
+.status-unavailable {
+  background: #eeeeee;
+  color: #666666;
+}
+
+.status-accepted {
+  background: #e8f0fe;
+  color: #2457a6;
+}
+    
+
+    
   </style>
 </head>
 
@@ -635,9 +664,10 @@ card.appendChild(price);
         card.appendChild(visibility);
 
     
+
 // Listing availability status
-const listingStatus = document.createElement('p');
-listingStatus.style.fontWeight = 'bold';
+const listingStatus = document.createElement('span');
+listingStatus.className = 'listing-status';
 
 const hasAcceptedOffer = item.status === 'unavailable';
 
@@ -650,21 +680,25 @@ if (hasAcceptedOffer) {
     .maybeSingle();
 
   if (acceptedOffer) {
-    listingStatus.textContent = 'Status: ACCEPTED OFFER';
-    listingStatus.style.color = '#2457a6';
+    listingStatus.textContent = 'ACCEPTED OFFER';
+    listingStatus.classList.add('status-accepted');
   } else {
-    listingStatus.textContent = 'Status: UNAVAILABLE';
-    listingStatus.style.color = '#777';
+    listingStatus.textContent = 'UNAVAILABLE';
+    listingStatus.classList.add('status-unavailable');
   }
 } else {
   listingStatus.textContent =
-    'Status: ' + (item.status || 'available').toUpperCase();
+    (item.status || 'available').toUpperCase();
 
-  listingStatus.style.color =
-    item.status === 'unavailable' ? '#777' : '#176b4d';
+  listingStatus.classList.add(
+    item.status === 'unavailable'
+      ? 'status-unavailable'
+      : 'status-available'
+  );
 }
 
 card.appendChild(listingStatus);
+
 
 // Availability control
 if (!hasAcceptedOffer || listingStatus.textContent !== 'Status: ACCEPTED OFFER') {
