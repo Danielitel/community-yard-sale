@@ -1105,25 +1105,12 @@ window.submitOffer = async function(listingId, amount, messageElement) {
     return;
   }
 
-  if (!amount || amount <= 0) {
-    messageElement.textContent =
-      'Please enter a valid offer amount.';
-    return;
-
-window.submitOffer = async function(listingId, amount, messageElement) {
-  const client = window.supabaseClient;
-  const userId = window.currentUserId;
-
-  if (!client || !userId) {
-    messageElement.textContent =
-      'Please log in before making an offer.';
-    return;
-  }
-
   if (!amount || Number(amount) <= 0) {
     messageElement.textContent =
       'Please enter a valid offer amount.';
     return;
+
+
   }
 
   try {
@@ -1439,7 +1426,7 @@ function filterItems() {
     document.getElementById('logoutButton').style.display = 'none';
   }
 if (typeof window.displaySavedItems === 'function') {
-  window.displaySavedItems();
+  await window.displaySavedItems();
 }
                                                                            
 });
