@@ -671,37 +671,49 @@ listingStatus.className = 'listing-status';
 
 const hasAcceptedOffer = item.status === 'unavailable';
 
+let acceptedOffer = null;
+
 if (hasAcceptedOffer) {
-  const { data: acceptedOffer } = await client
+  const { data } = await client
     .from('offers')
     .select('id')
     .eq('listing_id', item.id)
     .eq('status', 'accepted')
     .maybeSingle();
 
-  if (acceptedOffer) {
-    listingStatus.textContent = 'ACCEPTED OFFER';
-    listingStatus.classList.add('status-accepted');
-  } else {
-    listingStatus.textContent = 'UNAVAILABLE';
-    listingStatus.classList.add('status-unavailable');
-  }
-} else {
-  listingStatus.textContent =
-    (item.status || 'available').toUpperCase();
+  acceptedOffer = data;
+}
 
-  listingStatus.classList.add(
-    item.status === 'unavailable'
-      ? 'status-unavailable'
-      : 'status-available'
-  );
+if (acceptedOffer) {
+  listingStatus.textContent = 'ACCEPTED OFFER';
+  listingStatus.classList.add('status-accepted');
+} else if (hasAcceptedOffer) {
+  listingStatus.textContent = 'UNAVAILABLE';
+  listingStatus.classList.add('status-unavailable');
+} else {
+  listingStatus.textContent = 'AVAILABLE';
+  listingStatus.classList.add('status-available');
 }
 
 card.appendChild(listingStatus);
 
+// Edit Listing button
+if (!acceptedOffer) {
+  const editButton = document.createElement('button');
+  editButton.type = 'button';
+  editButton.className = 'action';
+  editButton.textContent = 'Edit Listing';
+
+  editButton.onclick = () => {
+    alert('Edit Listing feature coming next.');
+  };
+
+  card.appendChild(editButton);
+}
+        
 
 // Availability control
-if (!hasAcceptedOffer || listingStatus.textContent !== 'Status: ACCEPTED OFFER') {
+if (!acceptedOffer) {
   const availabilityButton = document.createElement('button');
   availabilityButton.type = 'button';
   availabilityButton.className = 'action';
@@ -735,7 +747,9 @@ if (!hasAcceptedOffer || listingStatus.textContent !== 'Status: ACCEPTED OFFER')
   };
 
   card.appendChild(availabilityButton);
-    }
+}
+
+    
     
         
 
