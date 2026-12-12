@@ -1335,13 +1335,19 @@ if (!client) {
     }
 
     // Avoid showing local copies of online listings twice
-    const onlineKeys = new Set(
-      data.map(row => `${row.title}|${row.price}`)
-    );
+    const { data: allListings, error: allListingsError } = await client
+  .from('listings')
+  .select('title, price');
 
-    const remainingLocalItems = localItems.filter(item =>
-      !onlineKeys.has(`${item.name}|${item.price}`)
-    );
+if (allListingsError) throw allListingsError;
+
+const databaseKeys = new Set(
+  allListings.map(row => `${row.title}|${row.price}`)
+);
+
+const remainingLocalItems = localItems.filter(item =>
+  !databaseKeys.has(`${item.name}|${item.price}`)
+);
 
     
     onlineItems.forEach(item => addItemCard(item));
