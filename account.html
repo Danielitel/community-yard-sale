@@ -1511,6 +1511,28 @@ document.getElementById('editListingForm').addEventListener('submit', async func
     saveButton.disabled = false;
   }
 });
+
+    // Cancel listing edit
+document.getElementById('cancelEditListing').addEventListener('click', function() {
+  document.getElementById('editListingContainer').hidden = true;
+  document.getElementById('editListingForm').reset();
+  document.getElementById('editListingMessage').textContent = '';
+
+  const preview = document.getElementById('editImagePreview');
+  preview.src = '';
+  preview.hidden = true;
+});
+
+// Preview replacement listing image
+document.getElementById('editItemImage').addEventListener('change', function() {
+  const file = this.files[0];
+  const preview = document.getElementById('editImagePreview');
+
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+  }
+});
     
 
     loadAccount().catch(error => {
