@@ -1385,7 +1385,7 @@ async function uploadListingImage(imageData, userId) {
 document.getElementById('editListingForm').addEventListener('submit', async function(event) {
   event.preventDefault();
 
-  const client = window.supabaseClient;
+  const client = window.client;
   const message = document.getElementById('editListingMessage');
   const saveButton = this.querySelector('button[type="submit"]');
 
