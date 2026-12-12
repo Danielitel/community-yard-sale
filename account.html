@@ -810,7 +810,9 @@ if (!acceptedOffer) {
 
   editButton.onclick = async () => {
   document.getElementById('editListingId').value = item.id;
+document.getElementById('editListingMessage').textContent = '';
 
+    
   document.getElementById('editItemName').value =
     item.title || '';
 
