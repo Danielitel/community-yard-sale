@@ -1431,8 +1431,13 @@ function filterItems() {
   alert('About to check session');
 
 
-  window.supabaseClient.auth.getSession().then(async ({ data, error }) => {  if (error) {
-   alert('Session check started');
+  window.supabaseClient.auth.getSession().then(async ({ data, error }) => {
+  alert('Original session callback started');
+
+  if (error) {
+    console.error('Session check failed:', error.message);
+    return;
+  }
     
   
     console.error('Session check failed:', error.message);
