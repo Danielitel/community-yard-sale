@@ -1455,8 +1455,13 @@ function filterItems() {
     window.currentUserId = null;
     document.getElementById('logoutButton').style.display = 'none';
   }
+alert('About to load homepage listings');
+
 if (typeof window.displaySavedItems === 'function') {
+  alert('Listing function exists');
   await window.displaySavedItems();
+} else {
+  alert('ERROR: Listing function is missing');
 }
                                                                            
 });
