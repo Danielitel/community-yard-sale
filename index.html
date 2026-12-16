@@ -1440,9 +1440,7 @@ function filterItems() {
   }
     
   
-    console.error('Session check failed:', error.message);
-    return;
-  }
+    
 
   if (data.session) {
     window.currentUserId = data.session.user.id;
