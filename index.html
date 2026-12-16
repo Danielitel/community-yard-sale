@@ -1075,7 +1075,11 @@ function addItemCard(item) {
 
     
 
-  // Delete listing
+  // Delete listing - owner only
+if (
+  window.currentUserId &&
+  item.user_id === window.currentUserId
+) {
   const remove = document.createElement('button');
   remove.textContent = 'Delete Listing';
   remove.className = 'action item-delete';
@@ -1085,14 +1089,15 @@ function addItemCard(item) {
   };
 
   content.appendChild(remove);
-  card.appendChild(content);
+}
 
-  document.querySelector('main').insertBefore(
-    card,
-    document.querySelector('main').children[1]
-  );
-  }
-  
+card.appendChild(content);
+
+document.querySelector('main').insertBefore(
+  card,
+  document.querySelector('main').children[1]
+);
+}
 
 
         
