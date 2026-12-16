@@ -1458,6 +1458,14 @@ if (typeof window.displaySavedItems === 'function') {
                                                                            
 });
 
+  window.supabaseClient.auth.getSession()
+  .then(({ data, error }) => {
+    alert(error ? 'Session error: ' + error.message : 'Session request completed');
+  })
+  .catch(error => {
+    alert('Session request failed: ' + error.message);
+  });
+
   
 
   console.log('YardCircle Supabase connected!');
