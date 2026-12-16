@@ -1411,6 +1411,15 @@ function filterItems() {
     SUPABASE_KEY
   );
 
+
+  window.addEventListener('error', function(event) {
+  alert(
+    'JavaScript error: ' +
+    event.message +
+    ' | Line: ' + event.lineno
+  );
+});
+
   alert('Supabase module loaded');
   
 
