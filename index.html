@@ -1430,6 +1430,9 @@ function filterItems() {
 
 
   window.supabaseClient.auth.getSession().then(async ({ data, error }) => {  if (error) {
+   alert('Session check started');
+    
+  
     console.error('Session check failed:', error.message);
     return;
   }
