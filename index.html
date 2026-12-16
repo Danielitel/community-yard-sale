@@ -1290,6 +1290,7 @@ window.loadListingOffers = async function(listingId, container) {
 
   
 window.displaySavedItems = async function() {
+  console.log('displaySavedItems function registered');
   document.querySelectorAll('.saved-item').forEach(card => card.remove());
 
   // Keep existing local listings safe
