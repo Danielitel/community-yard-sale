@@ -1421,7 +1421,7 @@ function filterItems() {
   );
 });
 
-  alert('Supabase module loaded');
+  
   
 
   window.supabaseClient.auth.onAuthStateChange((event, session) => {
@@ -1439,7 +1439,7 @@ function filterItems() {
   }
 });
 
-  alert('About to check session');
+  
 
 
   window.supabaseClient.auth.getSession().then(async ({ data, error }) => {
@@ -1466,7 +1466,7 @@ function filterItems() {
     window.currentUserId = null;
     document.getElementById('logoutButton').style.display = 'none';
   }
-alert('About to load homepage listings');
+
 
 if (typeof window.displaySavedItems === 'function') {
   alert('Listing function exists');
