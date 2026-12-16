@@ -864,16 +864,19 @@ if (!deletedRows || deletedRows.length === 0) {
 }
 
       // Delete the listing picture from Storage
-      if (listing.image_url) {
-        const { error: imageError } = await client.storage
-          .from('listing-images')
-          .remove([listing.image_url]);
+if (listing.image_url) {
+  const { error: imageError } = await client.storage
+    .from('listing-images')
+    .remove([listing.image_url]);
 
-        if (imageError) {
-          console.error('Image deletion failed:', imageError.message);
-        }
-      }
-    }
+  if (imageError) {
+    console.error('Image deletion failed:', imageError.message);
+
+    alert(
+      'Your listing was deleted, but its photo could not be removed. Please contact support.'
+    );
+  }
+}
 
     // Also remove the local copy, if one exists
     const items = JSON.parse(
