@@ -851,12 +851,17 @@ listing = data;
         throw new Error('Listing not found or you cannot delete it.');
       }
 
-      const { error: deleteError } = await client
-        .from('listings')
-        .delete()
-        .eq('id', id);
+      const { data: deletedRows, error: deleteError } = await client
+  .from('listings')
+  .delete()
+  .eq('id', id)
+  .select('id');
 
-      if (deleteError) throw deleteError;
+if (deleteError) throw deleteError;
+
+if (!deletedRows || deletedRows.length === 0) {
+  throw new Error('You can only delete listings you created.');
+}
 
       // Delete the listing picture from Storage
       if (listing.image_url) {
