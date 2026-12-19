@@ -900,8 +900,9 @@ if (listing.image_url) {
 );
     localStorage.setItem('yardItems', JSON.stringify(updatedItems));
 
-    await window.displaySavedItems();
+        await window.displaySavedItems();
 
+    }
   } catch (error) {
     console.error('Listing deletion failed:', error);
     alert('Could not delete listing. Please try again.');
