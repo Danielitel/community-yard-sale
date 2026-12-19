@@ -1389,7 +1389,7 @@ const remainingLocalItems = localItems.filter(item =>
   }
 };
 
-  alert('Listing function successfully registered');
+  
 
 
 function filterItems() {
@@ -1483,17 +1483,17 @@ if (typeof window.displaySavedItems === 'function') {
   alert('Listing function exists');
   await window.displaySavedItems();
 } else {
-  alert('ERROR: Listing function is missing');
+  
 }
                                                                            
 });
 
   window.supabaseClient.auth.getSession()
   .then(({ data, error }) => {
-    alert(error ? 'Session error: ' + error.message : 'Session request completed');
+    
   })
   .catch(error => {
-    alert('Session request failed: ' + error.message);
+    
   });
 
   
