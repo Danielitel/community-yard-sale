@@ -1297,7 +1297,7 @@ window.loadListingOffers = async function(listingId, container) {
 };
 
 
-  alert('Homepage listing loader started');
+  
 
   
 window.displaySavedItems = async function() {
@@ -1454,7 +1454,7 @@ function filterItems() {
 
 
   window.supabaseClient.auth.getSession().then(async ({ data, error }) => {
-  alert('Original session callback started');
+  
 
   if (error) {
     console.error('Session check failed:', error.message);
@@ -1480,7 +1480,7 @@ function filterItems() {
 
 
 if (typeof window.displaySavedItems === 'function') {
-  alert('Listing function exists');
+  
   await window.displaySavedItems();
 } else {
   
