@@ -530,6 +530,46 @@
 </section>
 
 
+    <section id="securitySection" class="card account-section" hidden>
+  <h2>Account Security</h2>
+  <p class="muted">
+    Change your password to keep your YardCircle account secure.
+  </p>
+
+  <div class="form-group">
+    <label for="currentPassword">Current Password</label>
+    <input
+      type="password"
+      id="currentPassword"
+      placeholder="Enter current password"
+    >
+  </div>
+
+  <div class="form-group">
+    <label for="newPassword">New Password</label>
+    <input
+      type="password"
+      id="newPassword"
+      placeholder="Enter new password"
+    >
+  </div>
+
+  <div class="form-group">
+    <label for="confirmNewPassword">Confirm New Password</label>
+    <input
+      type="password"
+      id="confirmNewPassword"
+      placeholder="Confirm new password"
+    >
+  </div>
+
+  <button type="button" id="changePasswordBtn">
+    Change Password
+  </button>
+
+  <p id="passwordMessage" class="muted"></p>
+    </section>
+
 
   <script type="module">
     import { createClient } from
