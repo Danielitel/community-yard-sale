@@ -596,6 +596,13 @@
     Change Password
   </button>
 
+
+      <button type="button" id="logoutAllSessionsBtn">
+  Logout from All Sessions
+</button>
+
+<p id="logoutAllMessage" class="muted"></p>
+
   <p id="passwordMessage" class="muted"></p>
 </section>
   <script type="module">
@@ -1682,6 +1689,41 @@ document.querySelectorAll('.toggle-password').forEach(button => {
       this.textContent = 'Show';
     }
   });
+});
+
+    // Logout from all sessions
+document.getElementById('logoutAllSessionsBtn').addEventListener('click', async function() {
+  const confirmed = confirm(
+    'Are you sure? This will log you out of YardCircle on all devices.'
+  );
+
+  if (!confirmed) return;
+
+  const button = this;
+  const message = document.getElementById('logoutAllMessage');
+
+  button.disabled = true;
+  button.textContent = 'Logging out...';
+  message.textContent = '';
+
+  try {
+    const { error } = await client.auth.signOut({
+      scope: 'global'
+    });
+
+    if (error) throw error;
+
+    message.textContent = 'You have been logged out of all sessions.';
+
+    window.location.href = 'auth.html';
+
+  } catch (error) {
+    console.error('Global logout failed:', error);
+    message.textContent = error.message || 'Could not log out of all sessions.';
+
+    button.disabled = false;
+    button.textContent = 'Logout from All Sessions';
+  }
 });
 
     // Change account password
