@@ -323,6 +323,50 @@
   background: #e5f2eb;
 } 
 
+/* Account Deletion Danger Zone */
+.danger-zone {
+  margin-top: 30px;
+  padding: 20px;
+  border: 1px solid #e3aaaa;
+  border-radius: 10px;
+  background: #fffafa;
+}
+
+.danger-zone h3 {
+  color: #b42318;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.danger-zone p {
+  color: #555;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.danger-zone .danger-warning {
+  color: #b42318;
+  font-weight: bold;
+}
+
+.delete-account-btn {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 7px;
+  background: #b42318;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.delete-account-btn:disabled {
+  background: #c9a5a5;
+  cursor: not-allowed;
+}
+    
     
   </style>
 </head>
@@ -604,7 +648,38 @@
 <p id="logoutAllMessage" class="muted"></p>
 
   <p id="passwordMessage" class="muted"></p>
+
+<!-- Account Deletion Danger Zone -->
+<div class="danger-zone">
+  <h3>Danger Zone</h3>
+
+  <p>
+    Permanently close your YardCircle membership.
+    Your personal profile information will be removed,
+    while relevant community listing and offer history
+    will be preserved anonymously.
+  </p>
+
+  <p class="danger-warning">
+    Account deletion is permanent and cannot be undone.
+  </p>
+
+  <button
+    type="button"
+    id="deleteMyAccountBtn"
+    class="delete-account-btn"
+    disabled
+  >
+    Delete My Account
+  </button>
+
+  <p class="muted">Account deletion will be available after the secure deletion process is implemented.</p>
+</div>
+
 </section>
+
+
+    
   <script type="module">
     import { createClient } from
       'https://esm.sh/@supabase/supabase-js@2';
