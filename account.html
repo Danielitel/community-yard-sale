@@ -1639,6 +1639,76 @@ document.getElementById('editItemImage').addEventListener('change', function() {
     preview.hidden = false;
   }
 });
+
+    // Change account password
+document.getElementById('changePasswordBtn').addEventListener('click', async function() {
+  const client = window.supabaseClient;
+
+  const currentPassword = document.getElementById('currentPassword').value;
+  const newPassword = document.getElementById('newPassword').value;
+  const confirmPassword = document.getElementById('confirmNewPassword').value;
+  const message = document.getElementById('passwordMessage');
+
+  message.textContent = '';
+
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    message.textContent = 'Please complete all password fields.';
+    return;
+  }
+
+  if (newPassword.length < 8) {
+    message.textContent = 'Your new password must contain at least 8 characters.';
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    message.textContent = 'Your new passwords do not match.';
+    return;
+  }
+
+  if (currentPassword === newPassword) {
+    message.textContent = 'Your new password must be different from your current password.';
+    return;
+  }
+
+  const button = this;
+  button.disabled = true;
+  button.textContent = 'Changing Password...';
+
+  try {
+    const { data: userData, error: userError } = await client.auth.getUser();
+
+    if (userError) throw userError;
+
+    const { error: verifyError } = await client.auth.signInWithPassword({
+      email: userData.user.email,
+      password: currentPassword
+    });
+
+    if (verifyError) {
+      throw new Error('Your current password is incorrect.');
+    }
+
+    const { error: updateError } = await client.auth.updateUser({
+      password: newPassword
+    });
+
+    if (updateError) throw updateError;
+
+    message.textContent = 'Your password has been changed successfully!';
+
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmNewPassword').value = '';
+
+  } catch (error) {
+    console.error('Password change failed:', error);
+    message.textContent = error.message || 'Could not change your password.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Change Password';
+  }
+});
     
 
     loadAccount().catch(error => {
