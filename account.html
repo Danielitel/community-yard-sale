@@ -295,7 +295,33 @@
   background: #e8f0fe;
   color: #2457a6;
 }
-    
+
+
+   .password-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-input-group input {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle-password {
+  padding: 10px 14px;
+  border: 1px solid #dce5df;
+  border-radius: 6px;
+  background: #f5f8f6;
+  color: #176b4d;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toggle-password:hover {
+  background: #e5f2eb;
+} 
 
     
   </style>
@@ -538,29 +564,32 @@
 
   <div class="form-group">
     <label for="currentPassword">Current Password</label>
-    <input
-      type="password"
-      id="currentPassword"
-      placeholder="Enter current password"
-    >
+    <div class="password-input-group">
+      <input type="password" id="currentPassword"
+        placeholder="Enter current password">
+      <button type="button" class="toggle-password"
+        data-target="currentPassword">Show</button>
+    </div>
   </div>
 
   <div class="form-group">
     <label for="newPassword">New Password</label>
-    <input
-      type="password"
-      id="newPassword"
-      placeholder="Enter new password"
-    >
+    <div class="password-input-group">
+      <input type="password" id="newPassword"
+        placeholder="Enter new password">
+      <button type="button" class="toggle-password"
+        data-target="newPassword">Show</button>
+    </div>
   </div>
 
   <div class="form-group">
     <label for="confirmNewPassword">Confirm New Password</label>
-    <input
-      type="password"
-      id="confirmNewPassword"
-      placeholder="Confirm new password"
-    >
+    <div class="password-input-group">
+      <input type="password" id="confirmNewPassword"
+        placeholder="Confirm new password">
+      <button type="button" class="toggle-password"
+        data-target="confirmNewPassword">Show</button>
+    </div>
   </div>
 
   <button type="button" id="changePasswordBtn">
@@ -568,9 +597,7 @@
   </button>
 
   <p id="passwordMessage" class="muted"></p>
-    </section>
-
-
+</section>
   <script type="module">
     import { createClient } from
       'https://esm.sh/@supabase/supabase-js@2';
@@ -1640,9 +1667,26 @@ document.getElementById('editItemImage').addEventListener('change', function() {
   }
 });
 
+
+    // Show and hide password fields
+document.querySelectorAll('.toggle-password').forEach(button => {
+  button.addEventListener('click', function() {
+    const targetId = this.dataset.target;
+    const passwordInput = document.getElementById(targetId);
+
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      this.textContent = 'Hide';
+    } else {
+      passwordInput.type = 'password';
+      this.textContent = 'Show';
+    }
+  });
+});
+
     // Change account password
 document.getElementById('changePasswordBtn').addEventListener('click', async function() {
-  const client = window.supabaseClient;
+  
 
   const currentPassword = document.getElementById('currentPassword').value;
   const newPassword = document.getElementById('newPassword').value;
